@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculo de Lotajes - SINTEXPACK</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            font-family: system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 400px;
+            height: 400px;
+            background-image: radial-gradient(circle, rgba(212,175,55,0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #d4af37;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .back-btn {
+            background: #d4af37;
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: #e5c158;
+            transform: scale(1.05);
+        }
+
+        /* Main Content */
+        .content-section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f1a2e 100%);
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .content-section h2 {
+            color: #d4af37;
+            margin-bottom: 1.5rem;
+            font-size: 24px;
+        }
+
+        .content-section p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 2rem;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .icon-large {
+            font-size: 80px;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .download-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .download-section h3 {
+            color: #d4af37;
+            margin-bottom: 1.5rem;
+            font-size: 18px;
+        }
+
+        .download-btn-large {
+            background: linear-gradient(135deg, #d4af37 0%, #e5c158 100%);
+            color: #000;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 16px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+        }
+
+        .download-btn-large:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 35px rgba(212, 175, 55, 0.6);
+        }
+
+        .download-btn-large:active {
+            transform: scale(0.95);
+        }
+
+        .file-info {
+            color: rgba(212, 175, 55, 0.6);
+            font-size: 13px;
+            margin-top: 1rem;
+        }
+
+        /* Light Mode */
+        body.light-mode {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            color: #000;
+        }
+
+        body.light-mode h1,
+        body.light-mode h2,
+        body.light-mode h3 {
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+
+        body.light-mode p {
+            color: #000 !important;
+        }
+
+        body.light-mode .header {
+            border-bottom-color: #000;
+        }
+
+        body.light-mode .content-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+            border: 2px solid #000 !important;
+        }
+
+        body.light-mode .content-section h2,
+        body.light-mode .content-section h3 {
+            color: #000 !important;
+        }
+
+        body.light-mode .content-section p {
+            color: #000 !important;
+        }
+
+        body.light-mode .file-info {
+            color: #666 !important;
+        }
+
+        body.light-mode .download-section {
+            border-top-color: #000;
+        }
+
+        /* Version Footer */
+        .version-footer {
+            text-align: center;
+            color: #d4af37;
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 3rem;
+            padding-top: 2rem;
+        }
+
+        body.light-mode .version-footer {
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🧮 Calculo de Lotajes</h1>
+            <div class="header-buttons">
+                <button class="back-btn" onclick="volverAlDashboard()" title="Volver al Dashboard">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </button>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content-section">
+            <span class="icon-large">📊</span>
+            
+            <h2>Calculadora de Lotajes</h2>
+            
+            <p>
+                Descarga la <strong>Calculadora de Lotajes Sintexpack</strong> en formato Excel.<br>
+                Una herramienta completa para calcular el tamaño óptimo de tus posiciones de trading.
+            </p>
+
+            <p style="color: rgba(255, 255, 255, 0.5); font-size: 14px;">
+                ✅ Cálculos automáticos<br>
+                ✅ Múltiples activos<br>
+                ✅ Análisis detallado
+            </p>
+
+            <div class="download-section">
+                <h3>📥 Descargar Calculadora</h3>
+                <button class="download-btn-large" onclick="descargarExcel()">
+                    <i class="fas fa-download"></i> Descargar Excel
+                </button>
+                <div class="file-info">
+                    Calculadora_Lotajes_Sintexpack.xlsm (5.6 MB)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CRÉDITOS ANDRES ZEA -->
+    <div style="position: fixed; bottom: 1rem; right: 1rem; font-size: 11px; color: #d4af37; font-weight: 700; text-shadow: 0 0 10px rgba(212, 175, 55, 0.8); z-index: 50; letter-spacing: 0.5px;">
+        Elab. Andres Zea Version 1.2.4.1
+    </div>
+
+    <script>
+        // Theme Toggle
+        function loadTheme() {
+            const theme = localStorage.getItem('theme') || 'dark';
+            if (theme === 'light') {
+                document.body.classList.add('light-mode');
+            }
+        }
+
+        // Volver al Dashboard
+        function volverAlDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Descargar Excel
+        function descargarExcel() {
+            const link = document.createElement('a');
+            link.href = 'Calculadora_Lotajes_Sintexpack.xlsm';
+            link.download = 'Calculadora_Lotajes_Sintexpack.xlsm';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Cargar tema
+        loadTheme();
+    </script>
+    <!-- Script de Control de Inactividad y Timeout de Sesión -->
+    <script src="session-timeout.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psicotrading - SintexPack</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #0f1a2e 100%);
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #d4af37;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-volver {
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            color: #d4af37;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-volver:hover {
+            background: rgba(212, 175, 55, 0.3);
+        }
+
+        /* GRID DE VIDEOS */
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* TARJETA DE VIDEO */
+        .video-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .video-card:hover {
+            border-color: rgba(212, 175, 55, 0.5);
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(212, 175, 55, 0.2);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #d4af37;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* IMAGEN DE PORTADA */
+        .thumbnail-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.3s;
+        }
+
+        .video-card:hover .thumbnail-image {
+            transform: scale(1.05);
+        }
+
+        /* OVERLAY CON PLAY */
+        .thumbnail-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .video-card:hover .thumbnail-overlay {
+            opacity: 1;
+        }
+
+        .play-icon {
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .video-info {
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .video-numero {
+            color: #d4af37;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .video-titulo {
+            color: #e0e0e0;
+            font-size: 0.9rem;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* MODAL REPRODUCTOR */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 90%;
+            max-width: 900px;
+            background: #000;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .modal-video {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+        }
+
+        .modal-info {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .modal-titulo {
+            color: #d4af37;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .modal-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: space-between;
+        }
+
+        .modal-btn {
+            flex: 1;
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            color: #d4af37;
+            padding: 0.7rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .modal-btn:hover:not(:disabled) {
+            background: rgba(212, 175, 55, 0.3);
+        }
+
+        .modal-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(212, 175, 55, 0.3);
+            border: none;
+            color: #d4af37;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10000;
+        }
+
+        .modal-close:hover {
+            background: rgba(212, 175, 55, 0.5);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .videos-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 1rem;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>🧠 Psicotrading</h1>
+            <button class="btn-volver" onclick="volverAlDashboard()">← Volver</button>
+        </div>
+
+        <!-- GRID DE VIDEOS -->
+        <div class="videos-grid" id="videosGrid">
+            <!-- Se llena con JavaScript -->
+        </div>
+    </div>
+
+    <!-- MODAL REPRODUCTOR -->
+    <div class="modal" id="playerModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="cerrarModal()">✕</button>
+            
+            <video class="modal-video" id="videoPlayer" controls>
+                <source src="" type="video/mp4">
+                Tu navegador no soporta videos
+            </video>
+
+            <div class="modal-info">
+                <div class="modal-titulo" id="modalTitulo">Video</div>
+                
+                <div class="modal-controls">
+                    <button class="modal-btn" id="btnAnterior" onclick="reproducirAnterior()">
+                        ⬅️ Anterior
+                    </button>
+                    <button class="modal-btn" onclick="cerrarModal()">
+                        Cerrar
+                    </button>
+                    <button class="modal-btn" id="btnSiguiente" onclick="reproducirSiguiente()">
+                        Siguiente ➡️
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Lista de videos CON CARATULAS
+        // CAMBIA LAS RUTAS SEGÚN TUS IMÁGENES
+        const videos = [
+            {
+                numero: 1,
+                nombre: "Mentoría Millonaria Andres Ruiz",
+                ruta: "https://drive.google.com/uc?export=download&id=1kFnELTwAUe1khWiiHqrTiwnvtwM6sDVv",
+                portada: "Psicotrading/5. Caratula Andres Ruiz Mentoria Millonaria.png"
+            },
+            {
+                numero: 2,
+                nombre: "Cómo Salir de la Carrera de la Rata",
+                ruta: "https://drive.google.com/uc?export=download&id=17YCfmJdtx7jEXm4dqavbs05SQQWQkaCx",
+                portada: "Psicotrading/1. Caratula carrera de la rata.png"
+            },
+            {
+                numero: 3,
+                nombre: "El Cuadrante del Flujo del Dinero",
+                ruta: "https://drive.google.com/uc?export=download&id=1lARDov3gE4SRNZWTbuR7Le2h2UWAaEjC",
+                portada: "Psicotrading/2.Caratula El Cuadrante del Flujo del Dinero.png"
+            },
+            {
+                numero: 4,
+                nombre: "Nunca Seras Disciplinado si sigues haciendo esto",
+                ruta: "https://drive.google.com/uc?export=download&id=1Rc3Pl_EINrP2IZt3R-29_HeI1Rb2Udlj",
+                portada: "Psicotrading/3.Caratula Nunca Seras Disciplinado si sigues haciendo esto.png"
+            },
+            {
+                numero: 5,
+                nombre: "Nadie te habla de esta Rutina",
+                ruta: "https://drive.google.com/uc?export=download&id=1osR9Rs0kESgIuwWenAVf1Ok2UVWxEMSc",
+                portada: "Psicotrading/4.Caratula Nadie te habla de esta Rutina.png"
+            },
+            {
+                numero: 6,
+                nombre: "Educación Financiera Lo que Nadie te enseño del dinero",
+                ruta: "https://drive.google.com/uc?export=download&id=1MI4LlaDuksk5VOPMA1SZmj7U7dV9GShh",
+                portada: "Psicotrading/6. Caratula Educación Financiera Lo que Nadie te enseño del dinero.JPG"
+            },
+            {
+                numero: 7,
+                nombre: "Siete Habitos que toman Transforman tus Finanzas",
+                ruta: "https://drive.google.com/uc?export=download&id=15UEMWulG5vOfTAiVpnEs6lxeCZ2tEHwg",
+                portada: "Psicotrading/7. Caratula Siete Habitos que toman Transforman tus Finanzas.jpg"
+            },
+            {
+                numero: 8,
+                nombre: "Como Hackerar tu mente",
+                ruta: "https://drive.google.com/uc?export=download&id=1fKPZUexOjx_TApGC4au1VgNdlbWBaT_o",
+                portada: "Psicotrading/8. Caratula Como Hackerar tu mente.png"
+            }
+        ];
+
+        let videoActual = 0;
+
+        // Renderizar grid
+        function renderizarGrid() {
+            const grid = document.getElementById('videosGrid');
+            let html = '';
+
+            videos.forEach((video, index) => {
+                html += `
+                    <div class="video-card" onclick="reproducirVideo(${index})">
+                        <div class="video-thumbnail">
+                            <img 
+                                src="${video.portada}" 
+                                alt="${video.nombre}"
+                                class="thumbnail-image"
+                                onerror="this.parentElement.style.background='#333'; this.parentElement.textContent='📺';"
+                            >
+                            <div class="thumbnail-overlay">
+                                <span class="play-icon">▶️</span>
+                            </div>
+                        </div>
+                        <div class="video-info">
+                            <div class="video-numero">Video ${video.numero}</div>
+                            <div class="video-titulo">${video.nombre}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+        }
+
+        // Reproducir video
+        function reproducirVideo(index) {
+            if (index < 0 || index >= videos.length) return;
+
+            videoActual = index;
+            const video = videos[index];
+            const player = document.getElementById('videoPlayer');
+
+            player.src = video.ruta;
+            document.getElementById('modalTitulo').textContent = `${video.numero}. ${video.nombre}`;
+            document.getElementById('btnAnterior').disabled = index === 0;
+            document.getElementById('btnSiguiente').disabled = index === videos.length - 1;
+
+            document.getElementById('playerModal').classList.add('active');
+            player.play();
+        }
+
+        function reproducirAnterior() {
+            reproducirVideo(videoActual - 1);
+        }
+
+        function reproducirSiguiente() {
+            reproducirVideo(videoActual + 1);
+        }
+
+        function cerrarModal() {
+            const modal = document.getElementById('playerModal');
+            const player = document.getElementById('videoPlayer');
+            
+            modal.classList.remove('active');
+            player.pause();
+            player.src = '';
+        }
+
+        document.getElementById('playerModal').addEventListener('click', function(e) {
+            if (e.target === this) cerrarModal();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') cerrarModal();
+        });
+
+        function volverAlDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', renderizarGrid);
+    </script>
+    <!-- CRÉDITOS ANDRES ZEA -->
+    <div style="position: fixed; bottom: 1rem; right: 1rem; font-size: 11px; color: #d4af37; font-weight: 700; text-shadow: 0 0 10px rgba(212, 175, 55, 0.8); z-index: 50; letter-spacing: 0.5px;">
+        Elab. Andres Zea Version 1.2.4.1
+    </div>
+
+</body>
+</html>

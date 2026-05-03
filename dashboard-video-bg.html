@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SintexPack Backoffice</title>
+    <script src="session-timeout.js" defer></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #fff;
+        }
+
+        /* VIDEO DE FONDO */
+        .video-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            object-fit: cover;
+        }
+
+        /* OVERLAY OSCURO SOBRE VIDEO */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10, 14, 39, 0.85) 0%, rgba(26, 31, 58, 0.85) 100%);
+            z-index: -1;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        .content {
+            width: 100%;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 2rem;
+            z-index: 1;
+            position: relative;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-section img {
+            height: 50px;
+            width: auto;
+        }
+
+        .logo-text h1 {
+            font-size: 1.8rem;
+            color: #d4af37;
+            margin: 0;
+        }
+
+        .logo-text p {
+            color: #888;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .vigencia {
+            text-align: right;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        .vigencia strong {
+            color: #d4af37;
+        }
+
+        .user-info {
+            text-align: right;
+            font-size: 0.9rem;
+        }
+
+        .user-info strong {
+            color: #d4af37;
+        }
+
+        .user-info p {
+            color: #aaa;
+            margin: 0;
+        }
+
+        .btn-theme {
+            background: transparent;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: #d4af37;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .btn-theme:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: #d4af37;
+        }
+
+        .btn-salir {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: #d4af37;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-salir:hover {
+            background: rgba(212, 175, 55, 0.2);
+        }
+
+        /* BIENVENIDA */
+        .welcome {
+            margin-bottom: 3rem;
+        }
+
+        .welcome h2 {
+            font-size: 2rem;
+            color: #d4af37;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome p {
+            color: #aaa;
+            font-size: 0.95rem;
+        }
+
+        .quick-access {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            color: #d4af37;
+            padding: 0.7rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .quick-btn:hover {
+            background: rgba(212, 175, 55, 0.3);
+            border-color: #d4af37;
+        }
+
+        /* GRID DE MÓDULOS */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(212, 175, 55, 0.5);
+            transform: translateY(-5px);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            color: #d4af37;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .card p {
+            color: #aaa;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        /* BOTÓN SOPORTE */
+        .soporte-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(212, 175, 55, 0.3);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            color: #d4af37;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .soporte-btn:hover {
+            background: rgba(212, 175, 55, 0.5);
+            transform: scale(1.1);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .header-right {
+                flex-direction: column;
+                align-items: flex-start;
+                width: 100%;
+            }
+
+            .modules-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .welcome h2 {
+                font-size: 1.5rem;
+            }
+
+            .content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- VIDEO DE FONDO -->
+    <video class="video-bg" id="videoBg" autoplay muted loop playsinline onerror="onVideoError()">
+        <source src="https://drive.google.com/uc?export=download&id=15KORtFc16gyZaYm25n89hROlXOA9m6C-" type="video/mp4">
+        <source src="https://drive.google.com/uc?export=download&id=15KORtFc16gyZaYm25n89hROlXOA9m6C-" type="video/mp4">
+        Tu navegador no soporta videos
+    </video>
+
+    <!-- OVERLAY OSCURO -->
+    <div class="overlay" id="overlayBg"></div>
+
+    <!-- CONTENIDO -->
+    <div class="content">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="logo-section">
+                <div>
+                    <div class="logo-text">
+                        <h1>🏆 SINTEXPACK</h1>
+                        <p>Backoffice</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="vigencia">
+                    <p>Vigencia: <strong id="vigencia">08/12/2026</strong></p>
+                </div>
+                <div class="user-info">
+                    <strong id="nombreUsuario">Andres Zea M.</strong>
+                    <p id="tipoUsuario">Administrador</p>
+                </div>
+                <button class="btn-theme" onclick="toggleTema()">🌙</button>
+                <button class="btn-salir" onclick="cerrarSesion()">Salir</button>
+            </div>
+        </div>
+
+        <!-- BIENVENIDA -->
+        <div class="welcome">
+            <h2>Bienvenido al Backoffice.</h2>
+            <p>Selecciona una sección para comenzar</p>
+            
+            <div class="quick-access">
+                <button class="quick-btn" onclick="navigateTo('rendimiento-estadistica.html')">
+                    📊 Rendimiento
+                </button>
+                <button class="quick-btn" onclick="navigateTo('bot-predictor-dashboard.html')">
+                    🤖 Bot Predictor
+                </button>
+                <button class="quick-btn" onclick="abrirCalendarioEconomico()">
+                    📅 Calendario
+                </button>
+            </div>
+        </div>
+
+        <!-- GRID DE MÓDULOS -->
+        <div class="modules-grid" id="modulesGrid">
+            <!-- Se llena con JavaScript -->
+        </div>
+    </div>
+
+    <!-- BOTÓN SOPORTE -->
+    <button class="soporte-btn" onclick="abrirSoporte()" title="Soporte Técnico">
+        🎧
+    </button>
+
+    <script>
+        // Datos de módulos
+        const modules = [
+            {
+                icon: '📈',
+                title: 'Plan de Trading',
+                description: 'Gestiona tus planes de trading y estrategias',
+                action: "navigateTo('plan-trading.html')"
+            },
+            {
+                icon: '💰',
+                title: 'Interés Compuesto',
+                description: 'Calcula el crecimiento de tu capital',
+                action: "navigateTo('interes-compuesto.html')"
+            },
+            {
+                icon: '📊',
+                title: 'Cálculo de Lotajes',
+                description: 'Calcula el tamaño óptimo de tus posiciones',
+                action: "navigateTo('calculo-de-lotajes.html')"
+            },
+            {
+                icon: '📚',
+                title: 'Academia de Trading',
+                description: 'Acceso a cursos y recursos educativos',
+                action: "navigateTo('academia')"
+            },
+            {
+                icon: '🤖',
+                title: 'Bot Predictor',
+                description: 'Predicciones automáticas de índices sintéticos',
+                action: "navigateTo('bot-predictor-dashboard.html')"
+            },
+            {
+                icon: '🧠',
+                title: 'Psicotrading',
+                description: 'Domina tu mentalidad para el trading',
+                action: "navigateTo('psicotrading')"
+            },
+            {
+                icon: '💎',
+                title: 'Mentalidad Millonaria',
+                description: 'Desarrolla la mentalidad del emprendedor',
+                action: "navigateTo('mentalidad-millonaria.html')"
+            },
+            {
+                icon: '📈',
+                title: 'Rendimiento y Estadística',
+                description: 'Análisis detallado de tu desempeño',
+                action: "navigateTo('rendimiento-estadistica.html')"
+            },
+            {
+                icon: '📅',
+                title: 'Calendario Económico',
+                description: 'Eventos económicos en tiempo real',
+                action: "abrirCalendarioEconomico()"
+            },
+            {
+                icon: '⭐',
+                title: 'Testimonios',
+                description: 'Historias de éxito de nuestros traders',
+                action: "navigateTo('testimonios')"
+            }
+        ];
+
+        // Renderizar módulos
+        function renderModules() {
+            const grid = document.getElementById('modulesGrid');
+            grid.innerHTML = modules.map(m => `
+                <div class="card" onclick="${m.action}">
+                    <div class="card-icon">${m.icon}</div>
+                    <h3>${m.title}</h3>
+                    <p>${m.description}</p>
+                </div>
+            `).join('');
+        }
+
+        // Verificar sesión
+        function verificarSesion() {
+            const usuario = localStorage.getItem('usuario');
+            if (!usuario) {
+                window.location.href = 'sintexpack_login.html';
+            } else {
+                document.getElementById('nombreUsuario').textContent = localStorage.getItem('nombre') || 'Usuario';
+                document.getElementById('vigencia').textContent = localStorage.getItem('vigencia') || '08/12/2026';
+                const tipoId = localStorage.getItem('tipo_id');
+                document.getElementById('tipoUsuario').textContent = tipoId === 'admin' ? 'Administrador' : 'Usuario';
+            }
+        }
+
+        // Navegar a módulos
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+
+        // Abrir calendario
+        function abrirCalendarioEconomico() {
+            const modal = document.getElementById('calendarioModal');
+            if (modal) {
+                modal.style.display = 'block';
+            }
+        }
+
+        // Cerrar sesión
+        function cerrarSesion() {
+            if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+                localStorage.clear();
+                window.location.href = 'sintexpack_login.html';
+            }
+        }
+
+        // Toggle tema (placeholder)
+        function toggleTema() {
+            alert('🌙 Tema oscuro es permanente en este backoffice');
+        }
+
+        // Abrir soporte
+        function abrirSoporte() {
+            alert('📞 Soporte: contacto@sintexpack.com\n💬 WhatsApp: +57 123 456 7890');
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            verificarSesion();
+            renderModules();
+            verificarServidor();
+        });
+
+        // Verificar si estamos usando servidor local
+        function verificarServidor() {
+            if (window.location.protocol === 'file:') {
+                console.warn('⚠️ Abriendo desde file://. El video podría no funcionar.');
+                console.warn('📍 Usa el servidor local: python -m http.server 8000');
+            } else {
+                console.log('✅ Servidor local detectado: ' + window.location.origin);
+            }
+        }
+
+        // Manejar error del video
+        function onVideoError() {
+            const video = document.getElementById('videoBg');
+            const overlay = document.getElementById('overlayBg');
+            
+            console.error('❌ Video no encontrado: https://drive.google.com/uc?export=download&id=15KORtFc16gyZaYm25n89hROlXOA9m6C-');
+            console.log('📁 Asegúrate que el video esté en la misma carpeta que dashboard-video-bg.html');
+            console.log('🚀 Usa: python -m http.server 8000');
+            
+            if (video) {
+                video.style.display = 'none';
+            }
+            if (overlay) {
+                overlay.style.background = 'linear-gradient(135deg, rgba(10, 14, 39, 0.9) 0%, rgba(26, 31, 58, 0.9) 100%)';
+            }
+        }
+    </script>
+</body>
+</html>

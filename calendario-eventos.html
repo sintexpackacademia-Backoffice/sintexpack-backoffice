@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario de Eventos - SINTEXPACK</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            font-family: system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 400px;
+            height: 400px;
+            background-image: radial-gradient(circle, rgba(212,175,55,0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #d4af37;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header h1::before {
+            content: '📅';
+            font-size: 48px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            background: #d4af37;
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: #e5c158;
+            transform: scale(1.05);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4af37 0%, #e5c158 100%);
+        }
+
+        /* Events Section */
+        .section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f1a2e 100%);
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .section h2 {
+            color: #d4af37;
+            margin-bottom: 1.5rem;
+            font-size: 20px;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .event-card {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .event-card:hover {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: #d4af37;
+            transform: translateY(-5px);
+        }
+
+        .event-date {
+            color: #d4af37;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .event-time {
+            color: rgba(212, 175, 55, 0.6);
+            font-size: 13px;
+            margin-bottom: 1rem;
+        }
+
+        .event-title {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .event-description {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .event-type {
+            display: inline-block;
+            background: rgba(212, 175, 55, 0.2);
+            color: #d4af37;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .no-events {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            padding: 3rem 2rem;
+            font-size: 16px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f1a2e 100%);
+            border: 2px solid #d4af37;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content h2 {
+            color: #d4af37;
+            margin-bottom: 1.5rem;
+            font-size: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            color: #d4af37;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 8px;
+            color: #e0e0e0;
+            padding: 10px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #d4af37;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .modal-btn-primary {
+            background: #d4af37;
+            color: #000;
+        }
+
+        .modal-btn-primary:hover {
+            background: #e5c158;
+        }
+
+        .modal-btn-cancel {
+            background: rgba(212, 175, 55, 0.2);
+            color: #d4af37;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+        }
+
+        .modal-btn-cancel:hover {
+            background: rgba(212, 175, 55, 0.3);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Light Mode */
+        body.light-mode {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            color: #000;
+        }
+
+        body.light-mode h1,
+        body.light-mode h2 {
+            color: #000 !important;
+        }
+
+        body.light-mode .section {
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+            border: 2px solid #000 !important;
+        }
+
+        body.light-mode .event-card {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid #000 !important;
+        }
+
+        body.light-mode .modal-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+            border: 2px solid #000 !important;
+        }
+
+        body.light-mode .modal-content h2 {
+            color: #000 !important;
+        }
+
+        /* Version Footer */
+        .version-footer {
+            text-align: center;
+            color: #d4af37;
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 3rem;
+            padding-top: 2rem;
+        }
+
+        body.light-mode .version-footer {
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Calendario de Eventos</h1>
+            <div class="header-buttons">
+                <button class="btn" id="btnAddEvento" style="display: none;" onclick="abrirModalEvento()">
+                    <i class="fas fa-plus"></i> Agregar Evento
+                </button>
+                <button class="btn" onclick="volverAlDashboard()">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </button>
+            </div>
+        </div>
+
+        <!-- Events Section -->
+        <div class="section">
+            <h2>🎯 Próximos Eventos</h2>
+            <div class="events-grid" id="eventsContainer">
+                <div class="loading">Cargando eventos...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Agregar Evento -->
+    <div class="modal" id="modalEvento">
+        <div class="modal-content">
+            <h2>➕ Agregar Evento</h2>
+            <div class="form-group">
+                <label for="eventoFecha">Fecha (DD/MM/YYYY)</label>
+                <input type="text" id="eventoFecha" placeholder="28/04/2026">
+            </div>
+            <div class="form-group">
+                <label for="eventoHora">Hora (HH:MM)</label>
+                <input type="text" id="eventoHora" placeholder="18:00">
+            </div>
+            <div class="form-group">
+                <label for="eventoNombre">Nombre del Evento</label>
+                <input type="text" id="eventoNombre" placeholder="Webinar Trading">
+            </div>
+            <div class="form-group">
+                <label for="eventoDescripcion">Descripción</label>
+                <textarea id="eventoDescripcion" placeholder="Describe el evento..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="eventoTipo">Tipo de Evento</label>
+                <select id="eventoTipo">
+                    <option value="Webinar">Webinar</option>
+                    <option value="Curso">Curso</option>
+                    <option value="Trading">Trading</option>
+                    <option value="Sorteo">Sorteo</option>
+                    <option value="Reunión">Reunión</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-cancel" onclick="cerrarModalEvento()">Cancelar</button>
+                <button class="modal-btn modal-btn-primary" onclick="guardarEvento()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Version Footer -->
+    <div class="version-footer">Version 1.2.2 Elb Andres Zea</div>
+
+    <script>
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyOtS5lLTPeLG05KuWLjP5dW0AYVAWAexReRLyxJgSOfPDxAdy7cN-tHjiqi3nCSZAxyA/exec';
+
+        // Load theme
+        function loadTheme() {
+            const theme = localStorage.getItem('theme') || 'dark';
+            if (theme === 'light') {
+                document.body.classList.add('light-mode');
+            }
+        }
+
+        // Volver al Dashboard
+        function volverAlDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Cargar eventos de ejemplo
+        async function cargarEventos() {
+            try {
+                // Sin eventos de ejemplo - solo los que agreguen los admins
+                const eventosEjemplo = [];
+
+                // Obtener eventos guardados en localStorage
+                const eventosGuardados = JSON.parse(localStorage.getItem('eventos') || '[]');
+                const eventos = [...eventosEjemplo, ...eventosGuardados];
+
+                const container = document.getElementById('eventsContainer');
+                
+                if (!eventos || eventos.length === 0) {
+                    container.innerHTML = '<div class="no-events">📭 No hay eventos próximos. Los administradores pueden agregar eventos.</div>';
+                    return;
+                }
+
+                // Ordenar eventos por fecha
+                eventos.sort((a, b) => {
+                    const [diaA, mesA, añoA] = a.fecha.split('/');
+                    const [diaB, mesB, añoB] = b.fecha.split('/');
+                    return new Date(`${mesA}/${diaA}/${añoA}`) - new Date(`${mesB}/${diaB}/${añoB}`);
+                });
+
+                container.innerHTML = eventos.map((evento, index) => `
+                    <div class="event-card">
+                        <div class="event-date">📅 ${evento.fecha}</div>
+                        <div class="event-time">⏰ ${evento.hora}</div>
+                        <div class="event-title">${evento.nombre}</div>
+                        <div class="event-description">${evento.descripcion}</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                            <span class="event-type">${evento.tipo}</span>
+                            ${esAdministrador() ? `<button onclick="eliminarEvento(${index})" style="background: rgba(255, 67, 54, 0.3); border: 1px solid rgba(255, 67, 54, 0.6); color: #ff4336; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.3s;">🗑️ Eliminar</button>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error cargando eventos:', error);
+                document.getElementById('eventsContainer').innerHTML = '<div class="no-events">❌ Error al cargar eventos</div>';
+            }
+        }
+
+        // Lista de administradores
+        const ADMINISTRADORES = ['aazea', 'Alejo15', 'PIPERUI222'];
+
+        // Verificar si es administrador
+        function verificarAdmin() {
+            const usuario = localStorage.getItem('usuario') || '';
+            const esAdmin = ADMINISTRADORES.includes(usuario);
+            
+            if (esAdmin) {
+                document.getElementById('btnAddEvento').style.display = 'flex';
+            }
+        }
+
+        function esAdministrador() {
+            const usuario = localStorage.getItem('usuario') || '';
+            return ADMINISTRADORES.includes(usuario);
+        }
+
+        // Modal Evento
+        function abrirModalEvento() {
+            document.getElementById('modalEvento').classList.add('show');
+        }
+
+        function cerrarModalEvento() {
+            document.getElementById('modalEvento').classList.remove('show');
+            document.getElementById('eventoFecha').value = '';
+            document.getElementById('eventoHora').value = '';
+            document.getElementById('eventoNombre').value = '';
+            document.getElementById('eventoDescripcion').value = '';
+            document.getElementById('eventoTipo').value = 'Webinar';
+        }
+
+        // Guardar evento
+        async function guardarEvento() {
+            const fecha = document.getElementById('eventoFecha').value;
+            const hora = document.getElementById('eventoHora').value;
+            const nombre = document.getElementById('eventoNombre').value;
+            const descripcion = document.getElementById('eventoDescripcion').value;
+            const tipo = document.getElementById('eventoTipo').value;
+
+            if (!fecha || !hora || !nombre || !descripcion) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            // Guardar en localStorage
+            const eventosGuardados = JSON.parse(localStorage.getItem('eventos') || '[]');
+            eventosGuardados.push({
+                fecha: fecha,
+                hora: hora,
+                nombre: nombre,
+                descripcion: descripcion,
+                tipo: tipo
+            });
+            localStorage.setItem('eventos', JSON.stringify(eventosGuardados));
+
+            alert('✅ Evento agregado correctamente');
+            cerrarModalEvento();
+            cargarEventos();
+        }
+
+        // Eliminar evento
+        function eliminarEvento(index) {
+            if (!confirm('¿Estás seguro que deseas eliminar este evento?')) {
+                return;
+            }
+
+            const eventosGuardados = JSON.parse(localStorage.getItem('eventos') || '[]');
+            eventosGuardados.splice(index, 1);
+            localStorage.setItem('eventos', JSON.stringify(eventosGuardados));
+
+            alert('✅ Evento eliminado correctamente');
+            cargarEventos();
+        }
+
+        // Inicializar
+        loadTheme();
+        verificarAdmin();
+        cargarEventos();
+    </script>
+    <!-- Script de Control de Inactividad y Timeout de Sesión -->
+    <script src="session-timeout.js"></script>
+
+</body>
+</html>

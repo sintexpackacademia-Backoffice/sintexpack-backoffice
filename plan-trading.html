@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Trading - SINTEXPACK</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            font-family: system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 400px;
+            height: 400px;
+            background-image: radial-gradient(circle, rgba(212,175,55,0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .header h1 {
+            color: #d4af37;
+            font-size: 26px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header img {
+            height: 40px;
+            width: auto;
+        }
+
+        .back-btn {
+            background: #d4af37;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .back-btn:hover {
+            background: #e5c158;
+            transform: translateY(-2px);
+            box-shadow: 9px 9px 16px rgba(0, 0, 0, 0.8), -9px -9px 16px rgba(212, 175, 55, 0.1);
+        }
+
+        /* Botón de Descargar */
+        .download-btn {
+            background: linear-gradient(135deg, #d4af37 0%, #e5c158 100%);
+            color: #000;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .download-btn:hover {
+            background: #e5c158;
+            transform: translateY(-2px);
+            box-shadow: 9px 9px 16px rgba(0, 0, 0, 0.8), -9px -9px 16px rgba(212, 175, 55, 0.1);
+        }
+
+        .download-btn i {
+            font-size: 12px;
+        }
+
+        /* Botón de Tema */
+        .theme-toggle-btn {
+            background: #d4af37;
+            color: #000;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .theme-toggle-btn:hover {
+            background: #e5c158;
+            transform: translateY(-2px);
+            box-shadow: 9px 9px 16px rgba(0, 0, 0, 0.8), -9px -9px 16px rgba(212, 175, 55, 0.1);
+        }
+
+        /* Modo Claro */
+        body.light-mode {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            color: #000;
+        }
+
+        body.light-mode h1,
+        body.light-mode h2,
+        body.light-mode h3 {
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+
+        body.light-mode p {
+            color: #000 !important;
+            font-weight: 600 !important;
+        }
+
+        body.light-mode .header {
+            border-bottom-color: #000;
+        }
+
+        body.light-mode .header h1 {
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+
+        body.light-mode .form-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+            border: 2px solid #000 !important;
+        }
+
+        body.light-mode .form-section h2 {
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+
+        body.light-mode .form-group label {
+            color: #000 !important;
+            font-weight: 600 !important;
+        }
+
+        body.light-mode .form-group input {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #000 !important;
+            color: #000 !important;
+        }
+
+        body.light-mode .stat-card {
+            background: rgba(212, 175, 55, 0.1);
+            border: 2px solid #000 !important;
+            color: #000 !important;
+        }
+
+        body.light-mode .stat-card h3 {
+            color: #000 !important;
+        }
+
+        body.light-mode table {
+            border: 2px solid #000 !important;
+        }
+
+        body.light-mode table th {
+            background: rgba(0, 0, 0, 0.1);
+            border: 1px solid #000 !important;
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+
+        body.light-mode table td {
+            border: 1px solid #000 !important;
+            color: #000 !important;
+        }
+
+        body.light-mode .form-group input::placeholder {
+            color: rgba(212, 175, 55, 0.6);
+        }
+
+        body.light-mode .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+            border-color: rgba(212, 175, 55, 0.3);
+            box-shadow: 12px 12px 24px rgba(0, 0, 0, 0.1), -12px -12px 24px rgba(255, 255, 255, 0.8);
+        }
+
+        body.light-mode .stat-label {
+            color: rgba(212, 175, 55, 0.8);
+        }
+
+        body.light-mode .stat-value {
+            color: #d4af37;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        body.light-mode .chart-container {
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+            border-color: rgba(212, 175, 55, 0.3);
+            box-shadow: 12px 12px 24px rgba(0, 0, 0, 0.1), -12px -12px 24px rgba(255, 255, 255, 0.8);
+        }
+
+        body.light-mode .chart-container h3 {
+            color: #d4af37;
+        }
+
+        body.light-mode .table-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+            border-color: rgba(212, 175, 55, 0.3);
+            box-shadow: 12px 12px 24px rgba(0, 0, 0, 0.1), -12px -12px 24px rgba(255, 255, 255, 0.8);
+        }
+
+        body.light-mode .table-section h2 {
+            color: #d4af37;
+        }
+
+        body.light-mode table {
+            color: rgba(212, 175, 55, 0.8);
+        }
+
+        body.light-mode th {
+            color: #d4af37;
+            border-bottom-color: rgba(212, 175, 55, 0.3);
+        }
+
+        body.light-mode tbody tr {
+            border-bottom-color: rgba(212, 175, 55, 0.1);
+        }
+
+        body.light-mode tbody tr:hover {
+            background: rgba(212, 175, 55, 0.08);
+        }
+
+        /* Modal de Éxito */
+        .modal-success {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-success.show {
+            display: flex;
+        }
+
+        .modal-success-content {
+            background: #0a0a0a;
+            border: 2px solid #d4af37;
+            border-radius: 16px;
+            padding: 2.5rem;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(212, 175, 55, 0.4);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-success-content h2 {
+            color: #d4af37;
+            font-size: 24px;
+            margin: 0 0 1.5rem 0;
+            font-weight: 700;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .modal-success-content .check {
+            font-size: 48px;
+            margin-bottom: 1rem;
+        }
+
+        .modal-success-content .success-text {
+            color: #00ff88;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-success-content .plan-details {
+            text-align: left;
+            background: rgba(212, 175, 55, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-success-content .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .modal-success-content .detail-label {
+            color: rgba(212, 175, 55, 0.6);
+        }
+
+        .modal-success-content .detail-value {
+            color: #d4af37;
+            font-weight: 600;
+        }
+
+        .modal-success-btn {
+            background: #d4af37;
+            color: #000;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .modal-success-btn:hover {
+            background: #e5c158;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Formulario */
+        .form-section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 15px 15px 30px rgba(0, 0, 0, 0.5), -15px -15px 30px rgba(212, 175, 55, 0.05);
+        }
+
+        .form-section h2 {
+            color: #d4af37;
+            font-size: 18px;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            color: #d4af37;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input {
+            padding: 12px;
+            background: rgba(212, 175, 55, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 12px;
+            color: #d4af37;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #d4af37;
+            background: rgba(212, 175, 55, 0.1);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(212, 175, 55, 0.5);
+        }
+
+        /* Input con sufijo porcentual */
+        .form-group.percentage-input {
+            position: relative;
+        }
+
+        .form-group.percentage-input input {
+            padding-right: 30px;
+        }
+
+        .form-group.percentage-input::after {
+            content: '%';
+            position: absolute;
+            right: 15px;
+            top: 53%;
+            transform: translateY(-50%);
+            color: #d4af37;
+            font-weight: 700;
+            pointer-events: none;
+            font-size: 16px;
+        }
+
+        body.light-mode .form-group.percentage-input input {
+            padding-right: 30px;
+        }
+
+        .form-submit {
+            background: linear-gradient(135deg, #d4af37 0%, #e5c158 100%);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 9px 9px 16px rgba(0, 0, 0, 0.5), -9px -9px 16px rgba(212, 175, 55, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 12px 12px 20px rgba(0, 0, 0, 0.6), -12px -12px 20px rgba(212, 175, 55, 0.15);
+        }
+
+        /* Contenedor de botones */
+        .form-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-submit, .form-clean {
+            background: linear-gradient(135deg, #d4af37 0%, #e5c158 100%);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 9px 9px 16px rgba(0, 0, 0, 0.5), -9px -9px 16px rgba(212, 175, 55, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-clean {
+            background: linear-gradient(135deg, #666 0%, #888 100%);
+            color: #fff;
+        }
+
+        .form-clean:hover {
+            transform: translateY(-2px);
+            box-shadow: 12px 12px 20px rgba(0, 0, 0, 0.6), -12px -12px 20px rgba(100, 100, 100, 0.2);
+        }
+
+        /* Grid de Estadísticas */
+        .grid-principal {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Tarjetas de Estadísticas */
+        .stat-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 12px 12px 24px rgba(0, 0, 0, 0.6), -12px -12px 24px rgba(212, 175, 55, 0.08);
+            transition: all 0.3s;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 15px 15px 30px rgba(0, 0, 0, 0.7), -15px -15px 30px rgba(212, 175, 55, 0.12);
+        }
+
+        .stat-label {
+            color: rgba(212, 175, 55, 0.7);
+            font-size: 12px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #d4af37;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Tarjeta Plan */
+        .plan-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 12px 12px 24px rgba(0, 0, 0, 0.6), -12px -12px 24px rgba(212, 175, 55, 0.08);
+            transition: all 0.3s;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 15px 15px 30px rgba(0, 0, 0, 0.7), -15px -15px 30px rgba(212, 175, 55, 0.12);
+        }
+
+        .plan-card h3 {
+            color: #d4af37;
+            font-size: 16px;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .plan-info {
+            margin-bottom: 1rem;
+        }
+
+        .plan-info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .plan-info-label {
+            color: rgba(212, 175, 55, 0.6);
+        }
+
+        .plan-info-value {
+            color: #d4af37;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .progress-bar {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            height: 22px;
+            overflow: hidden;
+            margin-top: 1rem;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #d4af37 0%, #e5c158 100%);
+            height: 100%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .estado-badge {
+            font-size: 12px;
+            background: rgba(212, 175, 55, 0.2);
+            color: #d4af37;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-top: 1rem;
+            display: inline-block;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: rgba(212, 175, 55, 0.6);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Gráficas */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            position: relative;
+            height: 350px;
+            box-shadow: 12px 12px 24px rgba(0, 0, 0, 0.6), -12px -12px 24px rgba(212, 175, 55, 0.08);
+        }
+
+        .chart-container h3 {
+            color: #d4af37;
+            font-size: 16px;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .chart-container canvas {
+            max-height: 250px;
+        }
+
+        /* Tabla */
+        .table-section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 12px 12px 24px rgba(0, 0, 0, 0.6), -12px -12px 24px rgba(212, 175, 55, 0.08);
+            overflow-x: auto;
+        }
+
+        .table-section h2 {
+            color: #d4af37;
+            font-size: 16px;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        /* Tabla con ancho completo */
+        .table-section div {
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            color: rgba(212, 175, 55, 0.8);
+        }
+
+        th {
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            text-align: left;
+            padding: 10px;
+            color: #d4af37;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            padding: 10px;
+            color: rgba(212, 175, 55, 0.8);
+        }
+
+        tbody tr:hover {
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        /* Footer */
+        .version-footer {
+            text-align: center;
+            color: #d4af37;
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 3rem;
+            padding-top: 2rem;
+        }
+
+        body.light-mode .version-footer {
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+
+        @media (max-width: 900px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .grid-principal {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <img src="Logo_Sintexpack.png" alt="Logo" onerror="this.style.display='none'"> 
+                Plan de Trading
+            </h1>
+            <div style="display: flex; gap: 10px;">
+                <button class="download-btn" onclick="descargarPlan()" title="Descargar Plan como PDF">
+                    <i class="fas fa-download"></i> Descargar
+                </button>
+                <button class="theme-toggle-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+                <button class="back-btn" onclick="volverAlDashboard()">← Volver</button>
+            </div>
+        </div>
+
+        <!-- Formulario -->
+        <div class="form-section">
+            <h2>Crear Nuevo Plan</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Capital Inicial ($)</label>
+                    <input type="number" id="capital" placeholder="Ej: 10000" min="100">
+                </div>
+                <div class="form-group percentage-input">
+                    <label>% Esperado en 20 días hábiles</label>
+                    <input type="number" id="porcentaje" placeholder="Ej: 20" min="1" max="100" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Fecha de Inicio</label>
+                    <input type="date" id="fechaInicio">
+                </div>
+            </div>
+            <div class="form-buttons">
+                <button class="form-submit" onclick="generarPlan()">Generar Plan de 20 Días</button>
+                <button class="form-clean" onclick="limpiarFormulario()">Limpiar Formulario</button>
+            </div>
+        </div>
+
+        <!-- Grid Principal: Estadísticas -->
+        <div class="grid-principal">
+            <!-- Capital Total -->
+            <div class="stat-card">
+                <p class="stat-label">Capital Final</p>
+                <p class="stat-value" id="capital-total">$0</p>
+            </div>
+
+            <!-- Ganancia Proyectada -->
+            <div class="stat-card">
+                <p class="stat-label">Ganancia Total</p>
+                <p class="stat-value" id="ganancia-total">$0</p>
+            </div>
+        </div>
+
+        <!-- Gráficas -->
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h3>Evolución del Capital</h3>
+                <canvas id="capitalChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>Ganancias Diarias</h3>
+                <canvas id="gananciaChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Tabla -->
+        <div class="table-section" id="tabla-container" style="display: none;">
+            <h2 id="tabla-titulo">Detalles del Plan #1</h2>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                <thead>
+                    <tr style="background-color: rgba(212,175,55,0.3);">
+                        <th style="padding: 10px; border: 1px solid rgba(212,175,55,0.5); color: #d4af37; font-weight: bold;">Día</th>
+                        <th style="padding: 10px; border: 1px solid rgba(212,175,55,0.5); color: #d4af37; font-weight: bold;">Capital Inicial</th>
+                        <th style="padding: 10px; border: 1px solid rgba(212,175,55,0.5); color: #d4af37; font-weight: bold;">% Diario</th>
+                        <th style="padding: 10px; border: 1px solid rgba(212,175,55,0.5); color: #d4af37; font-weight: bold;">Ganancias</th>
+                        <th style="padding: 10px; border: 1px solid rgba(212,175,55,0.5); color: #d4af37; font-weight: bold;">Capital Final</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Version Footer REMOVIDO - Usar créditos nuevos -->
+
+    <!-- Modal de Éxito -->
+    <div class="modal-success" id="modalSuccess">
+        <div class="modal-success-content">
+            <div class="check">✅</div>
+            <h2>Plan de Trading<br>Generado Con Éxito</h2>
+            <p class="success-text">Tu plan está listo para ejecutarse</p>
+            
+            <div class="plan-details" id="planDetailsContent">
+                <!-- Detalles del plan se inyectan aquí -->
+            </div>
+            
+            <button class="modal-success-btn" onclick="cerrarModal()">Aceptar</button>
+        </div>
+    </div>
+
+    <script>
+        let planes = [];
+        let chartCapital = null;
+        let chartGanancia = null;
+
+        // Cargar tema guardado
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                document.getElementById('theme-btn').textContent = '☀️';
+            }
+        }
+
+        // Toggle entre modo claro y oscuro
+        function toggleTheme() {
+            const body = document.body;
+            const themeBtn = document.getElementById('theme-btn');
+            
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                localStorage.setItem('theme', 'dark');
+                themeBtn.textContent = '🌙';
+            } else {
+                body.classList.add('light-mode');
+                localStorage.setItem('theme', 'light');
+                themeBtn.textContent = '☀️';
+            }
+        }
+
+        // Función para calcular 20 días hábiles
+        function calcular20DiasHabiles(fechaInicio) {
+            let diasHabiles = [];
+            // Parsear la fecha correctamente (formato YYYY-MM-DD del input date)
+            const [año, mes, día] = fechaInicio.split('-');
+            let fechaActual = new Date(parseInt(año), parseInt(mes) - 1, parseInt(día));
+            let contador = 0;
+
+            while (contador < 20) {
+                const diaSemana = fechaActual.getDay();
+                if (diaSemana !== 0 && diaSemana !== 6) {
+                    diasHabiles.push(new Date(fechaActual));
+                    contador++;
+                }
+                fechaActual.setDate(fechaActual.getDate() + 1);
+            }
+
+            return diasHabiles;
+        }
+
+        // Generar plan de 20 días hábiles
+        function generarPlan() {
+            const capital = parseFloat(document.getElementById('capital').value);
+            const porcentaje = parseFloat(document.getElementById('porcentaje').value);
+            const fechaInicio = document.getElementById('fechaInicio').value;
+
+            if (!capital || !porcentaje || capital < 100) {
+                alert('Por favor ingresa un capital válido (mínimo $100)');
+                return;
+            }
+
+            if (!fechaInicio) {
+                alert('Por favor selecciona una fecha de inicio');
+                return;
+            }
+
+            const porcentajeDiario = (porcentaje / 100) / 20;
+            const diasHabiles = calcular20DiasHabiles(fechaInicio);
+            const dias = [];
+            let capitalActual = capital;
+
+            for (let i = 0; i < diasHabiles.length; i++) {
+                const ganancias = capitalActual * porcentajeDiario;
+                const capitalFinal = capitalActual + ganancias;
+                const fecha = diasHabiles[i].toLocaleDateString('es-ES');
+
+                dias.push({
+                    dia: i + 1,
+                    fecha: fecha,
+                    capitalInicial: Math.round(capitalActual * 100) / 100,
+                    porcentajeDiario: porcentajeDiario,
+                    ganancias: Math.round(ganancias * 100) / 100,
+                    capitalFinal: Math.round(capitalFinal * 100) / 100
+                });
+
+                capitalActual = capitalFinal;
+            }
+
+            const plan = {
+                id: Date.now(),
+                numero: planes.length + 1,
+                capitalInicial: capital,
+                porcentajeEsperado: porcentaje,
+                porcentajeDiario: porcentajeDiario,
+                dias: dias,
+                diaActual: 1,
+                fechaInicio: new Date(fechaInicio).toLocaleDateString('es-ES'),
+                fechaCreacion: new Date().toLocaleDateString('es-ES'),
+                estado: 'Activo',
+                capitalFinal: Math.round(capitalActual * 100) / 100,
+                gananciaTotal: Math.round((capitalActual - capital) * 100) / 100
+            };
+
+            planes.push(plan);
+            guardarPlanes();
+            actualizarUI();
+
+            // Mostrar modal de éxito
+            mostrarModalExito(plan);
+        }
+
+        // Mostrar modal de éxito
+        function mostrarModalExito(plan) {
+            const detailsContent = document.getElementById('planDetailsContent');
+            detailsContent.innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">Plan #</span>
+                    <span class="detail-value">${plan.numero}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Fecha de Inicio</span>
+                    <span class="detail-value">${plan.fechaInicio}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Capital Inicial</span>
+                    <span class="detail-value">$${plan.capitalInicial.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">% Esperado</span>
+                    <span class="detail-value">${plan.porcentajeEsperado}%</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Capital Final</span>
+                    <span class="detail-value">$${plan.capitalFinal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Ganancia Total</span>
+                    <span class="detail-value" style="color: #00ff88;">+$${plan.gananciaTotal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                </div>
+            `;
+            
+            document.getElementById('modalSuccess').classList.add('show');
+        }
+
+        // Cerrar modal
+        function cerrarModal() {
+            document.getElementById('modalSuccess').classList.remove('show');
+        }
+
+        function guardarPlanes() {
+            localStorage.setItem('planesTrading', JSON.stringify(planes));
+        }
+
+        function actualizarUI() {
+            // Usar los valores reales del plan de 20 días (compuesto)
+            let capitalFinalTotal = 0;
+            let gananciaTotalReal = 0;
+
+            planes.forEach(plan => {
+                capitalFinalTotal += plan.capitalFinal; // Capital final después de 20 días
+                gananciaTotalReal += plan.gananciaTotal; // Ganancia real = Capital Final - Capital Inicial
+            });
+
+            document.getElementById('capital-total').textContent = `$${Math.round(capitalFinalTotal * 100) / 100}`;
+            document.getElementById('ganancia-total').textContent = `$${Math.round(gananciaTotalReal * 100) / 100}`;
+
+            if (planes.length > 0) {
+                mostrarDetalle(planes[0].id);
+            } else {
+                document.getElementById('tabla-container').style.display = 'none';
+            }
+        }
+
+        function mostrarDetalle(planId) {
+            const plan = planes.find(p => p.id === planId);
+            if (!plan) return;
+
+            document.getElementById('tabla-titulo').textContent = `Detalles del Plan #${plan.numero}`;
+            
+            const tablaBody = document.getElementById('tabla-body');
+            tablaBody.innerHTML = plan.dias.map(dia => `
+                <tr style="border-bottom: 1px solid rgba(212,175,55,0.1);">
+                    <td style="padding: 10px; border: 1px solid rgba(212,175,55,0.1);">Día ${dia.dia} (${dia.fecha})</td>
+                    <td style="padding: 10px; border: 1px solid rgba(212,175,55,0.1); color: rgba(212,175,55,0.8);">$${dia.capitalInicial.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td style="padding: 10px; border: 1px solid rgba(212,175,55,0.1); color: rgba(212,175,55,0.8);">${(dia.porcentajeDiario * 100).toFixed(2)}%</td>
+                    <td style="padding: 10px; border: 1px solid rgba(212,175,55,0.1); color: #d4af37; font-weight: 600;">$${dia.ganancias.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td style="padding: 10px; border: 1px solid rgba(212,175,55,0.1); color: #d4af37; font-weight: 600;">$${dia.capitalFinal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                </tr>
+            `).join('');
+
+            crearGraficas(plan);
+            document.getElementById('tabla-container').style.display = 'block';
+        }
+
+        function crearGraficas(plan) {
+            const dias = plan.dias.map(d => d.dia);
+            const capitales = plan.dias.map(d => d.capitalFinal);
+            const ganancias = plan.dias.map(d => d.ganancias);
+
+            if (chartCapital) chartCapital.destroy();
+            if (chartGanancia) chartGanancia.destroy();
+
+            const ctxCapital = document.getElementById('capitalChart').getContext('2d');
+            chartCapital = new Chart(ctxCapital, {
+                type: 'line',
+                data: {
+                    labels: dias,
+                    datasets: [{
+                        label: 'Capital ($)',
+                        data: capitales,
+                        borderColor: '#d4af37',
+                        backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#d4af37',
+                        pointBorderColor: '#e5c158',
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#d4af37', font: { size: 12, weight: '600' } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: 'rgba(212, 175, 55, 0.1)' },
+                            ticks: { color: 'rgba(212, 175, 55, 0.6)', callback: function(v) { return '$' + v.toLocaleString(); } }
+                        },
+                        x: {
+                            grid: { color: 'rgba(212, 175, 55, 0.1)' },
+                            ticks: { color: 'rgba(212, 175, 55, 0.6)' }
+                        }
+                    }
+                }
+            });
+
+            const ctxGanancia = document.getElementById('gananciaChart').getContext('2d');
+            chartGanancia = new Chart(ctxGanancia, {
+                type: 'bar',
+                data: {
+                    labels: dias,
+                    datasets: [{
+                        label: 'Ganancias Diarias ($)',
+                        data: ganancias,
+                        backgroundColor: 'rgba(212, 175, 55, 0.7)',
+                        borderColor: '#d4af37',
+                        borderWidth: 2,
+                        borderRadius: 6,
+                        hoverBackgroundColor: 'rgba(212, 175, 55, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#d4af37', font: { size: 12, weight: '600' } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(212, 175, 55, 0.1)' },
+                            ticks: { color: 'rgba(212, 175, 55, 0.6)', callback: function(v) { return '$' + v.toLocaleString(); } }
+                        },
+                        x: {
+                            grid: { color: 'rgba(212, 175, 55, 0.1)' },
+                            ticks: { color: 'rgba(212, 175, 55, 0.6)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Descargar Plan como PDF con Logo visible
+        function descargarPlan() {
+            try {
+                if (planes.length === 0) {
+                    alert('Por favor crea un plan primero para descargarlo');
+                    return;
+                }
+
+                const plan = planes[0];
+                const btn = document.querySelector('.download-btn');
+                const textOriginal = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando PDF...';
+
+                const fecha = new Date().toISOString().slice(0, 10);
+                const nombreArchivo = `Plan_Trading_#${plan.numero}_${fecha}`;
+
+                // Cargar el logo con Image
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                
+                img.onload = function() {
+                    console.log('✅ Logo cargado correctamente');
+                    generarContenidoPDF(img, plan, nombreArchivo, btn, textOriginal);
+                };
+                
+                img.onerror = function() {
+                    console.log('⚠️ No se pudo cargar el logo, generando PDF sin él');
+                    // Si no puede cargar el logo, genera el PDF sin él
+                    generarContenidoPDF(null, plan, nombreArchivo, btn, textOriginal);
+                };
+                
+                img.src = 'Logo_Sintexpack.png';
+                
+                // Timeout de seguridad - si no carga en 2 segundos, continuar sin logo
+                setTimeout(() => {
+                    if (!img.complete && img.src) {
+                        console.log('⏱️ Timeout cargando logo');
+                        generarContenidoPDF(null, plan, nombreArchivo, btn, textOriginal);
+                    }
+                }, 2000);
+                
+            } catch (e) {
+                console.error('Error:', e);
+                const btn = document.querySelector('.download-btn');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-download"></i> Descargar';
+                }
+                alert('❌ Error al generar el PDF.\n\nIntenta nuevamente.');
+            }
+        }
+
+        // Generar contenido del PDF con logo
+        function generarContenidoPDF(imgLogo, plan, nombreArchivo, btn, textOriginal) {
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                let posY = 15;
+
+                // Agregar logo si está disponible
+                if (imgLogo) {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = imgLogo.width;
+                        canvas.height = imgLogo.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(imgLogo, 0, 0);
+                        const imgData = canvas.toDataURL('image/png');
+                        doc.addImage(imgData, 'PNG', 15, posY - 8, 20, 20);
+                    } catch (e) {
+                        console.warn('No se pudo agregar el logo:', e);
+                    }
+                }
+                
+                // Título
+                doc.setFontSize(20);
+                doc.setTextColor(212, 175, 55);
+                doc.text('PLAN DE TRADING', 105, posY + 2, { align: 'center' });
+                
+                posY += 15;
+                doc.setFontSize(11);
+                doc.setTextColor(100, 100, 100);
+                doc.text(`Plan #${plan.numero}`, 15, posY);
+                doc.text(`Generado: ${new Date().toLocaleDateString('es-ES')}`, 105, posY);
+                
+                posY += 12;
+                doc.setDrawColor(212, 175, 55);
+                doc.line(15, posY, 195, posY);
+                
+                // Información del Plan
+                posY += 10;
+                doc.setFontSize(12);
+                doc.setTextColor(212, 175, 55);
+                doc.text('INFORMACIÓN DEL PLAN', 15, posY);
+                
+                posY += 8;
+                doc.setFontSize(10);
+                doc.setTextColor(50, 50, 50);
+                
+                // Función para formatear números con separadores de mil MANUALMENTE
+                const formatNumero = (num) => {
+                    const numStr = num.toFixed(2);
+                    const [entero, decimales] = numStr.split('.');
+                    
+                    // Agregar puntos cada 3 dígitos
+                    const enteroFormateado = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                    
+                    // Retornar con coma como separador decimal
+                    return enteroFormateado + ',' + decimales;
+                };
+                
+                const datosplan = [
+                    ['Capital Inicial:', `$${formatNumero(plan.capitalInicial)}`],
+                    ['% Esperado en 20 días:', `${plan.porcentajeEsperado}%`],
+                    ['Fecha de Inicio:', plan.fechaInicio],
+                    ['Capital Final (Día 20):', `$${formatNumero(plan.capitalFinal)}`],
+                    ['Ganancia Total:', `$${formatNumero(plan.gananciaTotal)}`],
+                ];
+                
+                datosplan.forEach(([label, valor]) => {
+                    doc.text(label, 15, posY);
+                    doc.setTextColor(212, 175, 55);
+                    doc.text(valor, 105, posY);
+                    doc.setTextColor(50, 50, 50);
+                    posY += 7;
+                });
+                
+                // Desglose por Días
+                posY += 12;
+                doc.setFontSize(12);
+                doc.setTextColor(212, 175, 55);
+                doc.text('DESGLOSE POR DÍAS HÁBILES', 15, posY);
+                
+                posY += 8;
+                doc.setFontSize(9);
+                doc.setTextColor(80, 80, 80);
+                
+                // Encabezados simples
+                const colX = [15, 50, 90, 130, 170];
+                const headers = ['Día', 'Capital Inicial', '% Diario', 'Ganancias', 'Capital Final'];
+                
+                doc.setTextColor(212, 175, 55);
+                doc.setFontSize(8);
+                headers.forEach((header, i) => {
+                    doc.text(header, colX[i], posY);
+                });
+                
+                posY += 5;
+                doc.setDrawColor(212, 175, 55);
+                doc.line(15, posY, 195, posY);
+                
+                posY += 5;
+                doc.setTextColor(80, 80, 80);
+                doc.setFontSize(8);
+                
+                // Datos de los días
+                plan.dias.forEach((dia, index) => {
+                    const datos = [
+                        `Día ${dia.dia} (${dia.fecha})`,
+                        `$${formatNumero(dia.capitalInicial)}`,
+                        `${(dia.porcentajeDiario * 100).toFixed(2)}%`,
+                        `$${formatNumero(dia.ganancias)}`,
+                        `$${formatNumero(dia.capitalFinal)}`
+                    ];
+                    
+                    datos.forEach((dato, i) => {
+                        doc.text(dato, colX[i], posY);
+                    });
+                    
+                    posY += 5;
+                    
+                    // Nueva página si es necesario
+                    if (posY > 270) {
+                        doc.addPage();
+                        posY = 15;
+                    }
+                });
+                
+                // Footer
+                doc.setFontSize(8);
+                doc.setTextColor(150, 150, 150);
+                doc.text(`SINTEXPACK - Backoffice de Trading | ${new Date().toLocaleDateString('es-ES')} | Plan #${plan.numero}`, 105, 285, { align: 'center' });
+                
+                // Descargar
+                doc.save(nombreArchivo + '.pdf');
+                
+                btn.innerHTML = textOriginal;
+                btn.disabled = false;
+                
+                alert(`✅ Plan #${plan.numero} descargado exitosamente!\n\nArchivo: ${nombreArchivo}.pdf`);
+                
+            } catch (e) {
+                console.error('Error:', e);
+                btn.innerHTML = textOriginal;
+                btn.disabled = false;
+                alert('❌ Error al generar el PDF.\n\nIntenta nuevamente.');
+            }
+        }
+
+        function volverAlDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('capital').value = '';
+            document.getElementById('porcentaje').value = '';
+            document.getElementById('fechaInicio').value = '';
+            
+            // Limpiar también las tarjetas de estadísticas
+            document.getElementById('capital-total').textContent = '$0';
+            document.getElementById('ganancia-total').textContent = '$0';
+            
+            // Limpiar los planes
+            planes = [];
+            localStorage.removeItem('planesTrading');
+            
+            // Limpiar tabla y gráficas
+            document.getElementById('tabla-container').style.display = 'none';
+            if (document.getElementById('capitalChart')) {
+                const ctxCapital = document.getElementById('capitalChart').getContext('2d');
+                ctxCapital.clearRect(0, 0, ctxCapital.canvas.width, ctxCapital.canvas.height);
+            }
+            if (document.getElementById('gananciaChart')) {
+                const ctxGanancia = document.getElementById('gananciaChart').getContext('2d');
+                ctxGanancia.clearRect(0, 0, ctxGanancia.canvas.width, ctxGanancia.canvas.height);
+            }
+        }
+
+        // Limpiar planes al cargar la página
+        function limpiarPlanesAlCargar() {
+            localStorage.removeItem('planesTrading');
+            planes = [];
+            actualizarUI();
+        }
+
+        function cargarPlanes() {
+            const planesJSON = localStorage.getItem('planesTrading');
+            if (planesJSON) {
+                planes = JSON.parse(planesJSON);
+                actualizarUI();
+            }
+        }
+
+        window.addEventListener('load', limpiarPlanesAlCargar);
+        window.addEventListener('load', loadTheme);
+    </script>
+    <!-- Script de Control de Inactividad y Timeout de Sesión -->
+    <script src="session-timeout.js"></script>
+
+    <!-- CRÉDITOS ANDRES ZEA -->
+    <div style="position: fixed; bottom: 1rem; right: 1rem; font-size: 11px; color: #d4af37; font-weight: 700; text-shadow: 0 0 10px rgba(212, 175, 55, 0.8); z-index: 50; letter-spacing: 0.5px;">
+        Elab. Andres Zea Version 1.2.4.1
+    </div>
+
+</body>
+</html>

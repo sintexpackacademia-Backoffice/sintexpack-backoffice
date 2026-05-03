@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SintexPack - Login</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        
+        body { 
+            width: 100vw; 
+            height: 100vh; 
+            background: #000; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .background-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+        }
+
+        .background-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        .login-wrapper {
+            position: relative;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .login-card {
+            background: rgba(10, 30, 50, 0.4);
+            border: none;
+            border-radius: 20px;
+            padding: 50px 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.1);
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-img {
+            width: 180px;
+            height: auto;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 0, 0.4));
+        }
+
+        .logo-subtitle {
+            font-size: 18px;
+            color: #d4af37;
+            font-weight: 400;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #d4af37;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .form-input::placeholder {
+            color: rgba(150, 150, 150, 0.6);
+        }
+
+        .form-input:focus {
+            outline: none;
+            background: rgba(0, 212, 255, 0.1);
+            border-color: #d4af37;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 14px;
+            background: #d4af37;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+            background: #e5c158;
+        }
+
+        .login-button:active {
+            transform: translateY(0);
+        }
+
+        /* Footer con Versión */
+        .version-footer {
+            text-align: center;
+            color: #d4af37;
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 3rem;
+            padding-top: 2rem;
+        }
+
+        body.light-mode .version-footer {
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-container">
+        <video class="background-video" autoplay muted loop>
+            <source src="https://drive.google.com/uc?export=download&id=1jGGcrowYbd_YaEdVOhKl0RJLgIlcPj0m" type="video/mp4">
+        </video>
+        <div class="background-overlay"></div>
+    </div>
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="logo-container">
+                <img src="Logo_Sintexpack.png" alt="Logo SintexPack" class="logo-img">
+                <div class="logo-subtitle">Backoffice</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Usuario</label>
+                <input type="text" class="form-input" id="usuario" placeholder="Ingresa tu usuario" />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Contraseña</label>
+                <input type="password" class="form-input" id="password" placeholder="Ingresa tu contraseña" />
+            </div>
+
+            <button class="login-button" onclick="handleLogin()">Ingresar</button>
+        </div>
+    </div>
+
+    <!-- Version Footer -->
+    <div class="version-footer">Version 1.2.2 Elb Andres Zea</div>
+
+    <!-- CRÉDITOS ANDRES ZEA -->
+    <div style="position: fixed; bottom: 1rem; right: 1rem; font-size: 11px; color: #d4af37; font-weight: 700; text-shadow: 0 0 10px rgba(212, 175, 55, 0.8); z-index: 50; letter-spacing: 0.5px;">
+        Elab. Andres Zea Version 1.2.4.1
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbzEAuSQ-jLryq3cmuTYVP-LZCDQ3FDUyi_RE6TYQVEWScx4M25skyjx3lXhRaOGIKCrkg/exec";
+
+        function handleLogin() {
+            const usuario = document.getElementById('usuario').value;
+            const password = document.getElementById('password').value;
+            
+            if (!usuario || !password) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+            
+            const loginBtn = document.querySelector('.login-button');
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Validando...';
+            
+            // Enviar datos a Google Apps Script
+            fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify({
+                    usuario: usuario,
+                    contrasena: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Guardar datos del usuario en localStorage
+                    localStorage.setItem('usuario', data.usuario);
+                    localStorage.setItem('nombre', data.nombre);
+                    localStorage.setItem('pais', data.pais);
+                    localStorage.setItem('telefono', data.telefono);
+                    localStorage.setItem('vigencia', data.vigencia);
+                    localStorage.setItem('tipo_id', data.tipo_id);
+                    
+                    // Redirigir al dashboard sin alert
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 500);
+                } else {
+                    alert('❌ ' + data.mensaje);
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Ingresar';
+                }
+            })
+            .catch(error => {
+                alert('Error de conexión: ' + error);
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Ingresar';
+            });
+        }
+    </script>
+
+</body>
+</html>

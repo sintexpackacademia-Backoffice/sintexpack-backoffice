@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rendimiento y Estadística - SintexPack Backoffice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #d4af37;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .back-btn {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: #d4af37;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: #d4af37;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Form Modal */
+        .form-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -60%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        .btn-cerrar-modal {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.5);
+            color: #f44336;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .btn-cerrar-modal:hover {
+            background: rgba(244, 67, 54, 0.3);
+            border-color: #f44336;
+        }
+
+        .form-section {
+            background: rgba(20, 25, 50, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-section h2 {
+            color: #d4af37;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: #d4af37;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(30, 35, 60, 0.6);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #d4af37;
+            background: rgba(30, 35, 60, 0.9);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .form-group select {
+            cursor: pointer;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.85rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #d4af37 0%, #c99e2a 100%);
+            color: #0a0e27;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-reset {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: #d4af37;
+        }
+
+        .btn-reset:hover {
+            background: rgba(212, 175, 55, 0.2);
+        }
+
+        .btn-agregar-operacion {
+            background: linear-gradient(135deg, #d4af37 0%, #c99e2a 100%);
+            color: #0a0e27;
+            padding: 0.65rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-agregar-operacion:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .stats-section {
+            background: rgba(20, 25, 50, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .stats-section h2 {
+            color: #d4af37;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(30, 35, 60, 0.6);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #b0b0b0;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            color: #d4af37;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message.success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.5);
+            color: #4caf50;
+            display: block;
+        }
+
+        .message.error {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.5);
+            color: #f44336;
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .btn-container {
+                flex-direction: column;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-top-color: #d4af37;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <h1>💹 Rendimiento y Estadística</h1>
+                <button id="btn-agregar-operacion" class="btn-agregar-operacion" style="display: none;">
+                    ➕ Agregar Operación
+                </button>
+                <button id="btn-eliminar-ultimo" class="btn-eliminar" style="display: none; background: rgba(255, 100, 100, 0.7); border: 1px solid rgba(255, 100, 100, 0.5); color: #fff; padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: all 0.3s;">
+                    🗑️ Eliminar
+                </button>
+                <button id="btn-limpiar-todo" class="btn-limpiar" style="display: none; background: rgba(200, 50, 50, 0.7); border: 1px solid rgba(200, 50, 50, 0.5); color: #fff; padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: all 0.3s;">
+                    ⚠️ Limpiar
+                </button>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <a href="dashboard.html" class="back-btn">← Volver al Dashboard</a>
+            </div>
+        </div>
+
+        <!-- Modal Overlay -->
+        <div id="modalOverlay" class="modal-overlay" style="display: none;"></div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Formulario (Modal) -->
+            <div class="form-modal" id="formModal" style="display: none;">
+                <div class="form-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h2>📝 Registrar Operación</h2>
+                        <button class="btn-cerrar-modal" id="btnCerrarModal">✕</button>
+                    </div>
+                    
+                    <div id="message" class="message"></div>
+
+                    <form id="operacionForm">
+                    <div class="form-group">
+                        <label for="fecha">📅 Fecha</label>
+                        <input type="date" id="fecha" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mercado">🏪 Mercado</label>
+                        <select id="mercado" required>
+                            <option value="">-- Selecciona un activo --</option>
+                            <option value="Crash1000">Crash1000</option>
+                            <option value="Crash900">Crash900</option>
+                            <option value="Crash600">Crash600</option>
+                            <option value="Crash500">Crash500</option>
+                            <option value="Crash300">Crash300</option>
+                            <option value="Boom1000">Boom1000</option>
+                            <option value="Boom900">Boom900</option>
+                            <option value="Boom600">Boom600</option>
+                            <option value="Boom500">Boom500</option>
+                            <option value="Boom300">Boom300</option>
+                            <option value="Paint 1200">Paint 1200</option>
+                            <option value="Paint 999">Paint 999</option>
+                            <option value="Paint 800">Paint 800</option>
+                            <option value="Paint 600">Paint 600</option>
+                            <option value="Paint 400">Paint 400</option>
+                            <option value="Gain 1200">Gain 1200</option>
+                            <option value="Gain 999">Gain 999</option>
+                            <option value="Gain 800">Gain 800</option>
+                            <option value="Gain 600">Gain 600</option>
+                            <option value="Gain 400">Gain 400</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profit">💰 Profit (pips)</label>
+                        <input type="number" id="profit" placeholder="Ej: 50, -25" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="stopLoss">🛑 Stop Loss (pips)</label>
+                        <input type="number" id="stopLoss" placeholder="Ej: 30, 50" required>
+                    </div>
+
+                    <div class="btn-container">
+                        <button type="submit" class="btn btn-submit">✅ Registrar Operación</button>
+                        <button type="reset" class="btn btn-reset">🔄 Limpiar</button>
+                    </div>
+                </form>
+                </div>
+            </div>
+
+            <!-- Estadísticas (Solo en el content ahora) -->
+            <div class="stats-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2>📊 Estadísticas Rápidas</h2>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <label for="mesSelector" style="color: #d4af37; font-size: 0.9rem;">Mes:</label>
+                        <select id="mesSelector" style="background: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.3); color: #d4af37; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.9rem; cursor: pointer;">
+                            <!-- Se llena dinámicamente con JavaScript -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-label">Total de Operaciones</div>
+                    <div class="stat-value" id="totalOps">--</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Profit Total (pips)</div>
+                    <div class="stat-value" id="profitTotal">--</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Stop Loss Total (pips)</div>
+                    <div class="stat-value" id="stopLossTotal">--</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Profit Neto (pips)</div>
+                    <div class="stat-value" id="profitNeto">--</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Profit Promedio (pips)</div>
+                    <div class="stat-value" id="profitPromedio">--</div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="stats-section">
+                <h2>📊 Gráficos de Desempeño</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1.5rem;">
+                    <!-- Gráfico de Barras -->
+                    <div style="background: rgba(10, 30, 50, 0.6); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 12px; padding: 1.5rem;">
+                        <h3 style="color: #d4af37; text-align: center; margin-bottom: 1rem; font-size: 1rem;">📊 Barras - Comparativa</h3>
+                        <canvas id="chartBarras"></canvas>
+                    </div>
+
+                    <!-- Gráfico de Torta -->
+                    <div style="background: rgba(10, 30, 50, 0.6); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 12px; padding: 1.5rem;">
+                        <h3 style="color: #d4af37; text-align: center; margin-bottom: 1rem; font-size: 1rem;">🥧 Torta - Proporción</h3>
+                        <canvas id="chartTorta"></canvas>
+                    </div>
+                </div>
+            </div>
+
+    <script src="session-timeout.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzjY4pf677XhTi1hnhfkkb8MwI8_I7SIK1Xd2DtP9TC2cicu1zK05ZqY5cwV4Nl5jIYIw/exec';
+        const form = document.getElementById('operacionForm');
+        const messageDiv = document.getElementById('message');
+        const themeBtn = document.getElementById('theme-btn');
+
+        // Verificar sesión y rol de administrador (simple, sin CORS)
+        function verificarRol() {
+            const usuario = localStorage.getItem('usuario');
+            const btnAgregar = document.getElementById('btn-agregar-operacion');
+            const btnEliminarUltimo = document.getElementById('btn-eliminar-ultimo');
+            const btnLimpiarTodo = document.getElementById('btn-limpiar-todo');
+            
+            // Usuarios autorizados para registrar operaciones
+            const usuariosAutorizados = ['aazea', 'Alejo15', 'PIPERUIZ22'];
+
+            // Si no hay sesión, redirige a login
+            if (!usuario) {
+                window.location.href = 'sintexpack_login.html';
+                return false;
+            }
+
+            // Si el usuario está en la lista autorizada, muestra los botones
+            if (usuariosAutorizados.includes(usuario)) {
+                btnAgregar.style.display = 'inline-block';
+                btnEliminarUltimo.style.display = 'inline-block';
+                btnLimpiarTodo.style.display = 'inline-block';
+                return true;
+            } else {
+                // Si no es autorizado, oculta los botones pero muestra estadísticas
+                btnAgregar.style.display = 'none';
+                btnEliminarUltimo.style.display = 'none';
+                btnLimpiarTodo.style.display = 'none';
+                return false;
+            }
+        }
+
+        // Ejecutar verificación al cargar
+        verificarRol();
+
+        // Botón para mostrar/ocultar formulario modal
+        const btnAgregarOp = document.getElementById('btn-agregar-operacion');
+        const formModal = document.getElementById('formModal');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const btnCerrarModal = document.getElementById('btnCerrarModal');
+        
+        function abrirModal() {
+            formModal.style.display = 'block';
+            modalOverlay.style.display = 'block';
+            document.getElementById('fecha').valueAsDate = new Date();
+        }
+        
+        function cerrarModal() {
+            formModal.style.display = 'none';
+            modalOverlay.style.display = 'none';
+            form.reset();
+        }
+        
+        btnAgregarOp.addEventListener('click', abrirModal);
+        btnCerrarModal.addEventListener('click', cerrarModal);
+        modalOverlay.addEventListener('click', cerrarModal);
+
+        // Event listeners para eliminar registros
+        document.getElementById('btn-eliminar-ultimo').addEventListener('click', eliminarUltimoRegistro);
+        document.getElementById('btn-limpiar-todo').addEventListener('click', limpiarTodo);
+
+        // Enviar formulario
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span> Enviando...';
+
+            const fecha = document.getElementById('fecha').value;
+            const mercado = document.getElementById('mercado').value;
+            const profit = document.getElementById('profit').value;
+            const stopLoss = document.getElementById('stopLoss').value;
+
+            try {
+                const response = await fetch(GOOGLE_APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        fecha,
+                        mercado,
+                        profit,
+                        stopLoss
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    mostrarMensaje('✅ Operación registrada correctamente', 'success');
+                    
+                    // Guardar operación en localStorage clasificada por mes
+                    const fechaObj = new Date(fecha);
+                    const año = fechaObj.getFullYear();
+                    const mes = String(fechaObj.getMonth() + 1).padStart(2, '0');
+                    const mesoAño = `${año}-${mes}`;
+                    
+                    let operacionesPorMes = JSON.parse(localStorage.getItem('operacionesPorMes')) || {};
+                    
+                    if (!operacionesPorMes[mesoAño]) {
+                        operacionesPorMes[mesoAño] = [];
+                    }
+                    
+                    operacionesPorMes[mesoAño].push({
+                        fecha: fecha,
+                        mercado: mercado,
+                        profit: parseFloat(profit),
+                        stopLoss: parseFloat(stopLoss)
+                    });
+                    
+                    localStorage.setItem('operacionesPorMes', JSON.stringify(operacionesPorMes));
+                    
+                    // Actualizar selector de meses
+                    llenarSelectorMeses();
+                    
+                    form.reset();
+                    cargarEstadisticas();
+                    actualizarGraficos();
+                    // Cerrar modal después de 1.5 segundos
+                    setTimeout(() => {
+                        cerrarModal();
+                    }, 1500);
+                } else {
+                    mostrarMensaje('❌ Error: ' + result.message, 'error');
+                }
+            } catch (error) {
+                mostrarMensaje('❌ Error al enviar: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        });
+
+        function mostrarMensaje(texto, tipo) {
+            messageDiv.textContent = texto;
+            messageDiv.className = 'message ' + tipo;
+            setTimeout(() => {
+                messageDiv.className = 'message';
+            }, 5000);
+        }
+
+        // Obtener mes seleccionado (formato: YYYY-MM)
+        function getMesSeleccionado() {
+            const selector = document.getElementById('mesSelector');
+            return selector.value || obtenerMesActual();
+        }
+
+        // Obtener mes actual (formato: YYYY-MM)
+        function obtenerMesActual() {
+            const hoy = new Date();
+            const año = hoy.getFullYear();
+            const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+            return `${año}-${mes}`;
+        }
+
+        // Cargar y llenar selector de meses
+        function llenarSelectorMeses() {
+            const selector = document.getElementById('mesSelector');
+            const operacionesPorMes = JSON.parse(localStorage.getItem('operacionesPorMes')) || {};
+            
+            // Obtener meses únicos y ordenarlos
+            const meses = Object.keys(operacionesPorMes).sort().reverse();
+            
+            selector.innerHTML = '';
+            
+            if (meses.length === 0) {
+                const mesActual = obtenerMesActual();
+                const option = document.createElement('option');
+                option.value = mesActual;
+                option.textContent = formatearMes(mesActual);
+                selector.appendChild(option);
+            } else {
+                meses.forEach(mes => {
+                    const option = document.createElement('option');
+                    option.value = mes;
+                    option.textContent = formatearMes(mes);
+                    selector.appendChild(option);
+                });
+            }
+            
+            // Seleccionar mes actual
+            selector.value = obtenerMesActual();
+        }
+
+        // Formatear mes (YYYY-MM a "Abril 2026")
+        function formatearMes(mesoAño) {
+            const [año, mes] = mesoAño.split('-');
+            const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                          'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            return `${meses[parseInt(mes) - 1]} ${año}`;
+        }
+
+        // Cargar estadísticas del mes seleccionado
+        function cargarEstadisticas() {
+            try {
+                const mesSeleccionado = getMesSeleccionado();
+                const operacionesPorMes = JSON.parse(localStorage.getItem('operacionesPorMes')) || {};
+                const operaciones = operacionesPorMes[mesSeleccionado] || [];
+                
+                // Calcular estadísticas
+                const totalOps = operaciones.length;
+                
+                let profitTotal = 0;
+                let stopLossTotal = 0;
+                let opsGanadoras = 0;
+                let opsPerdedoras = 0;
+                
+                operaciones.forEach(op => {
+                    const profit = parseFloat(op.profit) || 0;
+                    const stopLoss = parseFloat(op.stopLoss) || 0;
+                    
+                    profitTotal += profit;
+                    stopLossTotal += stopLoss;
+                    
+                    if (profit > 0) {
+                        opsGanadoras++;
+                    } else if (profit < 0) {
+                        opsPerdedoras++;
+                    }
+                });
+                
+                const profitNeto = profitTotal - stopLossTotal;
+                const profitPromedio = totalOps > 0 ? (profitTotal / totalOps).toFixed(2) : 0;
+                const winRate = totalOps > 0 ? ((opsGanadoras / totalOps) * 100).toFixed(2) : 0;
+                
+                // Mostrar datos
+                document.getElementById('totalOps').textContent = totalOps;
+                document.getElementById('profitTotal').textContent = profitTotal.toFixed(2);
+                document.getElementById('stopLossTotal').textContent = stopLossTotal.toFixed(2);
+                document.getElementById('profitNeto').textContent = profitNeto.toFixed(2);
+                document.getElementById('profitPromedio').textContent = profitPromedio;
+                
+            } catch (error) {
+                console.error('Error al cargar estadísticas:', error);
+            }
+        }
+
+        // Eliminar el ÚLTIMO registro del mes actual
+        function eliminarUltimoRegistro() {
+            if (!confirm('⚠️ ¿Eliminar el ÚLTIMO registro del mes actual? Esta acción no se puede deshacer.')) {
+                return;
+            }
+
+            const mesSeleccionado = getMesSeleccionado();
+            const operacionesPorMes = JSON.parse(localStorage.getItem('operacionesPorMes')) || {};
+            
+            if (!operacionesPorMes[mesSeleccionado] || operacionesPorMes[mesSeleccionado].length === 0) {
+                mostrarMensaje('❌ No hay registros para eliminar en este mes', 'error');
+                return;
+            }
+
+            // Eliminar último
+            operacionesPorMes[mesSeleccionado].pop();
+            localStorage.setItem('operacionesPorMes', JSON.stringify(operacionesPorMes));
+            
+            mostrarMensaje('✅ Registro eliminado correctamente', 'success');
+            cargarEstadisticas();
+            actualizarGraficos();
+        }
+
+        // Limpiar TODO (resetear a cero)
+        function limpiarTodo() {
+            if (!confirm('⚠️ ¿LIMPIAR TODO los registros? Esta acción no se puede deshacer.')) {
+                return;
+            }
+            
+            if (!confirm('⚠️ ÚLTIMA CONFIRMACIÓN: ¿Estás seguro? Se borrarán TODOS los datos.')) {
+                return;
+            }
+
+            localStorage.removeItem('operacionesPorMes');
+            llenarSelectorMeses();
+            mostrarMensaje('✅ Todos los datos han sido eliminados', 'success');
+            cargarEstadisticas();
+            actualizarGraficos();
+        }
+
+        // Variables para los gráficos
+        let chartBarras = null;
+        let chartTorta = null;
+
+        // Actualizar gráficos con colores VIBRANTES
+        function actualizarGraficos() {
+            try {
+                const mesSeleccionado = getMesSeleccionado();
+                const operacionesPorMes = JSON.parse(localStorage.getItem('operacionesPorMes')) || {};
+                const operaciones = operacionesPorMes[mesSeleccionado] || [];
+                
+                let profitTotal = 0;
+                let stopLossTotal = 0;
+                
+                operaciones.forEach(op => {
+                    profitTotal += parseFloat(op.profit) || 0;
+                    stopLossTotal += parseFloat(op.stopLoss) || 0;
+                });
+                
+                const profitNeto = profitTotal - stopLossTotal;
+                
+                // Gráfico de Barras
+                const ctxBarras = document.getElementById('chartBarras').getContext('2d');
+                
+                if (chartBarras) {
+                    chartBarras.destroy();
+                }
+                
+                chartBarras = new Chart(ctxBarras, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Profit Total', 'Stop Loss Total', 'Profit Neto'],
+                        datasets: [{
+                            label: 'Pips',
+                            data: [profitTotal, stopLossTotal, profitNeto],
+                            backgroundColor: [
+                                'rgba(0, 255, 0, 0.8)',      // Verde vibrante
+                                'rgba(255, 50, 50, 0.8)',    // Rojo vibrante
+                                'rgba(0, 150, 255, 0.8)'     // Azul vibrante
+                            ],
+                            borderColor: [
+                                'rgba(0, 255, 0, 1)',
+                                'rgba(255, 50, 50, 1)',
+                                'rgba(0, 150, 255, 1)'
+                            ],
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#d4af37',
+                                    font: { size: 12, weight: 'bold' }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                ticks: { color: '#d4af37', font: { weight: 'bold' } },
+                                grid: { color: 'rgba(212, 175, 55, 0.2)' }
+                            },
+                            x: {
+                                ticks: { color: '#d4af37', font: { weight: 'bold' } },
+                                grid: { color: 'rgba(212, 175, 55, 0.2)' }
+                            }
+                        }
+                    }
+                });
+                
+                // Gráfico de Torta
+                const ctxTorta = document.getElementById('chartTorta').getContext('2d');
+                
+                if (chartTorta) {
+                    chartTorta.destroy();
+                }
+                
+                chartTorta = new Chart(ctxTorta, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Profit Total', 'Stop Loss Total'],
+                        datasets: [{
+                            data: [Math.abs(profitTotal), stopLossTotal],
+                            backgroundColor: [
+                                'rgba(0, 255, 0, 0.8)',      // Verde vibrante
+                                'rgba(255, 50, 50, 0.8)'     // Rojo vibrante
+                            ],
+                            borderColor: [
+                                'rgba(0, 255, 0, 1)',
+                                'rgba(255, 50, 50, 1)'
+                            ],
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#d4af37',
+                                    font: { size: 12, weight: 'bold' }
+                                }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error al actualizar gráficos:', error);
+            }
+        }
+
+        // Inicializar selector de meses y cargar estadísticas
+        llenarSelectorMeses();
+        cargarEstadisticas();
+        actualizarGraficos();
+
+        // Event listener para cambio de mes
+        document.getElementById('mesSelector').addEventListener('change', () => {
+            cargarEstadisticas();
+            actualizarGraficos();
+        });
+    </script>
+    <!-- CRÉDITOS ANDRES ZEA -->
+    <div style="position: fixed; bottom: 1rem; right: 1rem; font-size: 11px; color: #d4af37; font-weight: 700; text-shadow: 0 0 10px rgba(212, 175, 55, 0.8); z-index: 50; letter-spacing: 0.5px;">
+        Elab. Andres Zea Version 1.2.4.1
+    </div>
+
+</body>
+</html>

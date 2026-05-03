@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interés Compuesto - SINTEXPACK</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            font-family: system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 400px;
+            height: 400px;
+            background-image: radial-gradient(circle, rgba(212,175,55,0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .header h1 {
+            color: #d4af37;
+            font-size: 26px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header img {
+            height: 40px;
+            width: auto;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .download-btn, .theme-toggle-btn, .back-btn {
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #d4af37 0%, #e5c158 100%);
+            color: #000;
+        }
+
+        .download-btn:hover {
+            background: #e5c158;
+            transform: translateY(-2px);
+            box-shadow: 9px 9px 16px rgba(0, 0, 0, 0.8), -9px -9px 16px rgba(212, 175, 55, 0.1);
+        }
+
+        .theme-toggle-btn {
+            background: #d4af37;
+            color: #000;
+        }
+
+        .theme-toggle-btn:hover {
+            background: #e5c158;
+            transform: translateY(-2px);
+        }
+
+        .back-btn {
+            background: #d4af37;
+            color: #000;
+        }
+
+        .back-btn:hover {
+            background: #e5c158;
+            transform: translateY(-2px);
+        }
+
+        /* Formulario */
+        .form-section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 15px 15px 30px rgba(0, 0, 0, 0.5), -15px -15px 30px rgba(212, 175, 55, 0.05);
+        }
+
+        .form-section h2 {
+            color: #d4af37;
+            font-size: 18px;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .form-group label {
+            color: #d4af37;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input {
+            padding: 12px;
+            background: rgba(212, 175, 55, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 12px;
+            color: #d4af37;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #d4af37;
+            background: rgba(212, 175, 55, 0.1);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(212, 175, 55, 0.5);
+        }
+
+        .percentage-input input {
+            padding-right: 30px;
+        }
+
+        .percentage-input::after {
+            content: '%';
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #d4af37;
+            font-weight: 700;
+            pointer-events: none;
+            font-size: 16px;
+        }
+
+        /* Botones de Años */
+        .years-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .years-label {
+            color: #d4af37;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .years-buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .year-btn {
+            background: rgba(212, 175, 55, 0.2);
+            color: #d4af37;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        .year-btn:hover {
+            background: rgba(212, 175, 55, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .year-btn.active {
+            background: linear-gradient(135deg, #d4af37 0%, #e5c158 100%);
+            color: #000;
+            border-color: #d4af37;
+        }
+
+        /* Botones de Acción */
+        .form-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-submit, .form-clean {
+            background: linear-gradient(135deg, #d4af37 0%, #e5c158 100%);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 9px 9px 16px rgba(0, 0, 0, 0.5), -9px -9px 16px rgba(212, 175, 55, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-clean {
+            background: linear-gradient(135deg, #666 0%, #888 100%);
+            color: #fff;
+        }
+
+        .form-submit:hover, .form-clean:hover {
+            transform: translateY(-2px);
+            box-shadow: 12px 12px 20px rgba(0, 0, 0, 0.6), -12px -12px 20px rgba(100, 100, 100, 0.2);
+        }
+
+        /* Tarjetas de Estadísticas */
+        .grid-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 12px 12px 24px rgba(0, 0, 0, 0.6), -12px -12px 24px rgba(212, 175, 55, 0.08);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 15px 15px 30px rgba(0, 0, 0, 0.7), -15px -15px 30px rgba(212, 175, 55, 0.12);
+        }
+
+        .stat-label {
+            color: rgba(212, 175, 55, 0.7);
+            font-size: 12px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #d4af37;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Tabla */
+        .table-section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 12px 12px 24px rgba(0, 0, 0, 0.6), -12px -12px 24px rgba(212, 175, 55, 0.08);
+        }
+
+        .table-section h2 {
+            color: #d4af37;
+            font-size: 16px;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            color: rgba(212, 175, 55, 0.8);
+        }
+
+        th {
+            background: rgba(212, 175, 55, 0.35);
+            border: 2px solid rgba(212, 175, 55, 0.6);
+            text-align: left;
+            padding: 12px 15px;
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 12px 15px;
+            font-size: 12px;
+        }
+
+        tbody tr:hover {
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        tbody tr:last-child {
+            background: rgba(212, 175, 55, 0.15);
+            font-weight: bold;
+        }
+
+        /* Gráfica */
+        .chart-container {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            position: relative;
+            height: 350px;
+            margin-bottom: 2rem;
+            box-shadow: 12px 12px 24px rgba(0, 0, 0, 0.6), -12px -12px 24px rgba(212, 175, 55, 0.08);
+        }
+
+        .chart-container h3 {
+            color: #d4af37;
+            font-size: 16px;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .chart-container canvas {
+            max-height: 250px;
+        }
+
+        /* Footer */
+        .version-footer {
+            text-align: center;
+            color: #d4af37;
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 3rem;
+            padding-top: 2rem;
+        }
+
+        body.light-mode .version-footer {
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+
+        /* Modo Claro */
+        body.light-mode {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            color: #000;
+        }
+
+        body.light-mode h1,
+        body.light-mode h2,
+        body.light-mode h3 {
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+
+        body.light-mode p {
+            color: #000 !important;
+            font-weight: 600 !important;
+        }
+
+        body.light-mode .form-section,
+        body.light-mode .stat-card,
+        body.light-mode .chart-container,
+        body.light-mode .table-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+            border: 2px solid #000 !important;
+        }
+
+        body.light-mode .header {
+            border-bottom-color: #000;
+        }
+
+        body.light-mode .header h1 {
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+
+        body.light-mode .form-section h2 {
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+
+        body.light-mode .form-group label {
+            color: #000 !important;
+            font-weight: 600 !important;
+        }
+
+        body.light-mode .form-group input,
+        body.light-mode .form-group select {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #000 !important;
+            color: #000 !important;
+        }
+
+        body.light-mode .stat-card h3 {
+            color: #000 !important;
+        }
+
+        body.light-mode table th {
+            background: rgba(0, 0, 0, 0.1);
+            border: 1px solid #000 !important;
+            color: #000 !important;
+            font-weight: 700 !important;
+        }
+
+        body.light-mode table td {
+            border: 1px solid #000 !important;
+            color: #000 !important;
+        }
+
+        @media (max-width: 900px) {
+            .grid-stats {
+                grid-template-columns: 1fr;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><img src="Logo_Sintexpack.png" alt="Logo" onerror="this.style.display='none'"> Interés Compuesto</h1>
+            <div class="header-buttons">
+                <button class="download-btn" onclick="descargarPDF()" title="Descargar Plan como PDF">
+                    <i class="fas fa-download"></i> Descargar
+                </button>
+                <button class="theme-toggle-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+                <button class="back-btn" onclick="volverAlDashboard()">← Volver</button>
+            </div>
+        </div>
+
+        <!-- Formulario -->
+        <div class="form-section">
+            <h2>Calcular Interés Compuesto</h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Capital Inicial ($)</label>
+                    <input type="number" id="capital" placeholder="Ej: 10000" min="100">
+                </div>
+                <div class="form-group percentage-input">
+                    <label>% Mensual</label>
+                    <input type="number" id="porcentaje" placeholder="Ej: 5" min="0.1" max="100" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Fecha de Inicio</label>
+                    <input type="date" id="fechaInicio">
+                </div>
+            </div>
+
+            <div class="years-section">
+                <label class="years-label">Selecciona el Período</label>
+                <div class="years-buttons">
+                    <button class="year-btn active" onclick="seleccionarAño(1)">1 Año</button>
+                    <button class="year-btn" onclick="seleccionarAño(2)">2 Años</button>
+                    <button class="year-btn" onclick="seleccionarAño(3)">3 Años</button>
+                    <button class="year-btn" onclick="seleccionarAño(4)">4 Años</button>
+                    <button class="year-btn" onclick="seleccionarAño(5)">5 Años</button>
+                </div>
+            </div>
+
+            <div class="form-buttons">
+                <button class="form-submit" onclick="calcularInteres()">Calcular</button>
+                <button class="form-clean" onclick="limpiarFormulario()">Limpiar</button>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="grid-stats">
+            <div class="stat-card">
+                <p class="stat-label">Capital Inicial</p>
+                <p class="stat-value" id="stat-inicial">$0,00</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Capital Final</p>
+                <p class="stat-value" id="stat-final">$0,00</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Intereses Ganados</p>
+                <p class="stat-value" id="stat-intereses">$0,00</p>
+            </div>
+        </div>
+
+        <!-- Tabla -->
+        <div class="table-section" id="tabla-container" style="display: none;">
+            <h2 id="tabla-titulo">Desglose Mensual</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mes</th>
+                        <th>Fecha</th>
+                        <th>Capital Inicial</th>
+                        <th>Interés (%)</th>
+                        <th>Capital Final</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-body">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Gráfica -->
+        <div class="chart-container" id="chart-container" style="display: none;">
+            <h3>Evolución del Capital</h3>
+            <canvas id="capitalChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Version Footer -->
+    <!-- Version Footer REMOVIDO - Usar créditos nuevos -->
+
+    <script>
+        let calculoActual = null;
+        let añoSeleccionado = 1;
+        let chartCapital = null;
+
+        // Cargar tema al iniciar
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                document.getElementById('theme-btn').textContent = '☀️';
+            }
+        }
+
+        // Toggle tema
+        function toggleTheme() {
+            const body = document.body;
+            const themeBtn = document.getElementById('theme-btn');
+            
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                localStorage.setItem('theme', 'dark');
+                themeBtn.textContent = '🌙';
+            } else {
+                body.classList.add('light-mode');
+                localStorage.setItem('theme', 'light');
+                themeBtn.textContent = '☀️';
+            }
+        }
+
+        // Seleccionar año
+        function seleccionarAño(años) {
+            document.querySelectorAll('.year-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            añoSeleccionado = años;
+        }
+
+        // Calcular interés compuesto
+        function calcularInteres() {
+            const capital = parseFloat(document.getElementById('capital').value);
+            const porcentaje = parseFloat(document.getElementById('porcentaje').value);
+            const fechaInicio = document.getElementById('fechaInicio').value;
+
+            if (!capital || capital < 100) {
+                alert('Por favor ingresa un capital válido (mínimo $100)');
+                return;
+            }
+
+            if (!porcentaje || porcentaje <= 0) {
+                alert('Por favor ingresa un porcentaje válido');
+                return;
+            }
+
+            if (!fechaInicio) {
+                alert('Por favor selecciona una fecha de inicio');
+                return;
+            }
+
+            const meses = añoSeleccionado * 12;
+            const tasaMensual = porcentaje / 100;
+            
+            const datos = [];
+            // Parsear la fecha correctamente (formato YYYY-MM-DD del input date)
+            const [año, mes, día] = fechaInicio.split('-');
+            let fechaActual = new Date(parseInt(año), parseInt(mes) - 1, parseInt(día));
+            let capitalActual = capital;
+
+            for (let i = 1; i <= meses; i++) {
+                const interes = capitalActual * tasaMensual;
+                capitalActual += interes;
+                
+                datos.push({
+                    mes: i,
+                    fecha: fechaActual.toLocaleDateString('es-ES'),
+                    capitalInicial: capitalActual - interes,
+                    interes: interes,
+                    capitalFinal: capitalActual,
+                    porcentaje: porcentaje
+                });
+
+                fechaActual.setMonth(fechaActual.getMonth() + 1);
+            }
+
+            calculoActual = {
+                capital: capital,
+                porcentaje: porcentaje,
+                meses: meses,
+                datos: datos,
+                capitalFinal: capitalActual,
+                interesesGanados: capitalActual - capital
+            };
+
+            mostrarResultados();
+        }
+
+        // Mostrar resultados
+        function mostrarResultados() {
+            if (!calculoActual) return;
+
+            const formatNumero = (num) => {
+                const numStr = num.toFixed(2);
+                const [entero, decimales] = numStr.split('.');
+                const enteroFormateado = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                return enteroFormateado + ',' + decimales;
+            };
+
+            // Actualizar tarjetas
+            document.getElementById('stat-inicial').textContent = '$' + formatNumero(calculoActual.capital);
+            document.getElementById('stat-final').textContent = '$' + formatNumero(calculoActual.capitalFinal);
+            document.getElementById('stat-intereses').textContent = '$' + formatNumero(calculoActual.interesesGanados);
+
+            // Actualizar tabla
+            const tablaBody = document.getElementById('tabla-body');
+            tablaBody.innerHTML = calculoActual.datos.map(d => `
+                <tr>
+                    <td>Mes ${d.mes}</td>
+                    <td>${d.fecha}</td>
+                    <td>$${formatNumero(d.capitalInicial)}</td>
+                    <td>${d.porcentaje}%</td>
+                    <td style="color: #d4af37; font-weight: 600;">$${formatNumero(d.capitalFinal)}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('tabla-container').style.display = 'block';
+
+            // Gráfica
+            crearGrafica();
+        }
+
+        // Crear gráfica
+        function crearGrafica() {
+            document.getElementById('chart-container').style.display = 'block';
+
+            const meses = calculoActual.datos.map((d, i) => `Mes ${i + 1}`);
+            const capitales = calculoActual.datos.map(d => d.capitalFinal);
+
+            if (chartCapital) chartCapital.destroy();
+
+            const ctx = document.getElementById('capitalChart').getContext('2d');
+            chartCapital = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: meses,
+                    datasets: [{
+                        label: 'Capital ($)',
+                        data: capitales,
+                        borderColor: '#d4af37',
+                        backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#d4af37',
+                        pointBorderColor: '#e5c158',
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#d4af37', font: { size: 12, weight: '600' } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: 'rgba(212, 175, 55, 0.1)' },
+                            ticks: { color: 'rgba(212, 175, 55, 0.6)' }
+                        },
+                        x: {
+                            grid: { color: 'rgba(212, 175, 55, 0.1)' },
+                            ticks: { color: 'rgba(212, 175, 55, 0.6)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Limpiar formulario
+        function limpiarFormulario() {
+            document.getElementById('capital').value = '';
+            document.getElementById('porcentaje').value = '';
+            document.getElementById('fechaInicio').value = '';
+            
+            document.getElementById('stat-inicial').textContent = '$0,00';
+            document.getElementById('stat-final').textContent = '$0,00';
+            document.getElementById('stat-intereses').textContent = '$0,00';
+            
+            document.getElementById('tabla-container').style.display = 'none';
+            document.getElementById('chart-container').style.display = 'none';
+            
+            calculoActual = null;
+            if (chartCapital) chartCapital.destroy();
+        }
+
+        
+        function descargarPDF() {
+            if (!calculoActual) {
+                alert('Por favor calcula el interés primero');
+                return;
+            }
+
+            // Cargar el logo e generar PDF
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            
+            img.onload = function() {
+                console.log('✅ Logo cargado correctamente');
+                generarPDFConLogo(img);
+            };
+            
+            img.onerror = function() {
+                console.log('⚠️ No se pudo cargar el logo, generando PDF sin él');
+                // Si no puede cargar el logo, genera el PDF sin él
+                generarPDFConLogo(null);
+            };
+            
+            // Intentar cargar el logo
+            img.src = 'Logo_Sintexpack.png';
+            
+            // Timeout de seguridad - si no carga en 2 segundos, continuar sin logo
+            setTimeout(() => {
+                if (!img.complete && img.src) {
+                    console.log('⏱️ Timeout cargando logo');
+                    generarPDFConLogo(null);
+                }
+            }, 2000);
+        }
+
+        function generarPDFConLogo(imgLogo) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const pageWidth = doc.internal.pageSize.getWidth();
+            let posY = 15;
+
+            const formatNumero = (num) => {
+                const numStr = num.toFixed(2);
+                const [entero, decimales] = numStr.split('.');
+                const enteroFormateado = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                return enteroFormateado + ',' + decimales;
+            };
+
+            // Agregar logo si está disponible
+            if (imgLogo) {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = imgLogo.width;
+                    canvas.height = imgLogo.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(imgLogo, 0, 0);
+                    const imgData = canvas.toDataURL('image/png');
+                    doc.addImage(imgData, 'PNG', 15, posY - 5, 25, 25);
+                } catch (e) {
+                    console.warn('No se pudo agregar el logo:', e);
+                }
+            }
+
+            // Título al lado del logo
+            doc.setFontSize(18);
+            doc.setTextColor(212, 175, 55);
+            doc.text('INTERÉS COMPUESTO', 48, posY + 5);
+            
+            // Fecha debajo
+            posY += 12;
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Generado: ${new Date().toLocaleDateString('es-ES')}`, 48, posY);
+            
+            posY += 10;
+            doc.setDrawColor(212, 175, 55);
+            doc.line(15, posY, 195, posY);
+            
+            // Información del cálculo en dos columnas
+            posY += 8;
+            doc.setFontSize(11);
+            doc.setTextColor(212, 175, 55);
+            doc.text('INFORMACIÓN DEL CÁLCULO', 15, posY);
+            
+            posY += 8;
+            doc.setFontSize(9);
+            doc.setTextColor(50, 50, 50);
+            
+            // Columna izquierda
+            const info1 = [
+                ['Capital Inicial:', `$${formatNumero(calculoActual.capital)}`],
+                ['% Mensual:', `${calculoActual.porcentaje}%`],
+                ['Periodo:', `${calculoActual.meses} meses (${calculoActual.meses / 12} años)`]
+            ];
+            
+            // Columna derecha
+            const info2 = [
+                ['Capital Final:', `$${formatNumero(calculoActual.capitalFinal)}`],
+                ['Intereses Ganados:', `$${formatNumero(calculoActual.interesesGanados)}`]
+            ];
+            
+            // Dibujar columna izquierda
+            let tempY = posY;
+            info1.forEach(([label, valor]) => {
+                doc.setTextColor(50, 50, 50);
+                doc.text(label, 15, tempY);
+                doc.setTextColor(212, 175, 55);
+                doc.text(valor, 80, tempY);
+                tempY += 6;
+            });
+            
+            // Dibujar columna derecha
+            tempY = posY;
+            info2.forEach(([label, valor]) => {
+                doc.setTextColor(50, 50, 50);
+                doc.text(label, 110, tempY);
+                doc.setTextColor(212, 175, 55);
+                doc.text(valor, 175, tempY);
+                tempY += 6;
+            });
+            
+            posY += 24;
+            doc.setFontSize(8);
+            doc.setLineWidth(0.4);
+            
+            const headers = ['Mes', 'Fecha', 'Capital Inicial', '% Mensual', 'Interés', 'Capital Final'];
+            const colX = [15, 32, 52, 95, 135, 160];
+            const colWidths = [17, 20, 43, 40, 25, 35];
+            
+            // Dibujar cada encabezado con fondo dorado
+            headers.forEach((h, i) => {
+                // Establecer color de relleno dorado ANTES de dibujar
+                doc.setFillColor(212, 175, 55);
+                doc.setDrawColor(150, 120, 30);
+                // Dibujar rectángulo relleno
+                doc.rect(colX[i], posY - 4, colWidths[i], 8, 'FD');
+                // Texto blanco y negrita
+                doc.setTextColor(255, 255, 255);
+                doc.setFont(undefined, 'bold');
+                doc.text(h, colX[i] + 1, posY + 1, { maxWidth: colWidths[i] - 2, overflow: 'hidden' });
+            });
+            
+            posY += 10;
+            
+            // Dibujar filas de datos CON FONDO BLANCO
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(60, 60, 60);
+            doc.setDrawColor(180, 180, 180);
+            doc.setFillColor(255, 255, 255);  // Blanco para las filas de datos
+            
+            calculoActual.datos.forEach((d) => {
+                const datos = [
+                    `${d.mes}`,
+                    `${d.fecha}`,
+                    `$${formatNumero(d.capitalInicial)}`,
+                    `${d.porcentaje}%`,
+                    `$${formatNumero(d.interes)}`,
+                    `$${formatNumero(d.capitalFinal)}`
+                ];
+                
+                // Dibujar cada celda de datos CON FONDO BLANCO
+                datos.forEach((dato, i) => {
+                    doc.setFillColor(255, 255, 255);  // Asegurar blanco
+                    doc.setDrawColor(180, 180, 180);  // Borde gris
+                    doc.rect(colX[i], posY - 3, colWidths[i], 5, 'FD');  // FD = Relleno + Borde
+                    doc.setTextColor(60, 60, 60);
+                    doc.text(dato, colX[i] + 1, posY + 1, { maxWidth: colWidths[i] - 2, overflow: 'hidden' });
+                });
+                
+                posY += 5;
+                
+                // Nueva página si es necesario
+                if (posY > 270) {
+                    doc.addPage();
+                    posY = 15;
+                }
+            });
+            
+            // Footer
+            doc.setFontSize(8);
+            doc.setTextColor(150, 150, 150);
+            doc.text(`SINTEXPACK - Backoffice de Trading | ${new Date().toLocaleDateString('es-ES')}`, 105, 285, { align: 'center' });
+            
+            doc.save(`Interes_Compuesto_${new Date().toISOString().slice(0, 10)}.pdf`);
+            alert('✅ PDF descargado exitosamente!');
+        }
+
+        // Volver al dashboard
+        function volverAlDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Inicializar
+        window.addEventListener('load', loadTheme);
+        
+        // Establecer fecha de hoy por defecto (comentado para dejar vacío)
+        // const today = new Date().toISOString().split('T')[0];
+        // document.getElementById('fechaInicio').value = today;
+    </script>
+    <!-- Script de Control de Inactividad y Timeout de Sesión -->
+    <script src="session-timeout.js"></script>
+
+    <!-- CRÉDITOS ANDRES ZEA -->
+    <div style="position: fixed; bottom: 1rem; right: 1rem; font-size: 11px; color: #d4af37; font-weight: 700; text-shadow: 0 0 10px rgba(212, 175, 55, 0.8); z-index: 50; letter-spacing: 0.5px;">
+        Elab. Andres Zea Version 1.2.4.1
+    </div>
+
+</body>
+</html>
